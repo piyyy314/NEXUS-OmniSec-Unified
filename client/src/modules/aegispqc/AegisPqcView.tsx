@@ -34,6 +34,8 @@ export type AegisPqcTab =
 
 export const AegisPqcView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AegisPqcTab>('threat_monitor');
+  const [, setShieldHealth] = useState(100);
+  const [activeScenario, setActiveScenario] = useState<string | null>(null);
 
   const tabs: { id: AegisPqcTab; label: string; icon: React.ComponentType<{ className?: string }>; badge: string }[] = [
     { id: 'threat_monitor', label: 'Threat Monitor', icon: Shield, badge: 'SOC' },
@@ -52,13 +54,20 @@ export const AegisPqcView: React.FC = () => {
       case 'threat_monitor':
         return <ThreatMonitor />;
       case 'honeypot':
-        return <HoneypotFirewall onAlertTriggered={() => {}} />;
+        return <HoneypotFirewall />;
       case 'pqc_bench':
         return <PqcBenchmarkTool />;
       case 'keygen':
         return <KeyGenerator onKeyGenerated={() => {}} />;
       case 'breach_sim':
-        return <BreachSimulation onIncidentGenerated={() => {}} onMitigateAttack={() => {}} />;
+        return (
+          <BreachSimulation
+            onAddLog={(component, message, level) => console.info(`[${level}] ${component}: ${message}`)}
+            onSetShieldHealth={setShieldHealth}
+            onSetScenarioActive={setActiveScenario}
+            isScenarioActive={activeScenario !== null}
+          />
+        );
       case 'palantir':
         return <PalantirDashboard />;
       case 'packet_inspector':
@@ -69,11 +78,19 @@ export const AegisPqcView: React.FC = () => {
             isOpen={true}
             onClose={() => {}}
             auditResult={null}
-            targetName="Unified Aegis Post-Quantum Gateway"
+            targetSnippetName="Unified Aegis Post-Quantum Gateway"
           />
         );
       case 'audit_history':
-        return <AuditHistory history={[]} onSelectEntry={() => {}} onClearHistory={() => {}} />;
+        return (
+          <AuditHistory
+            history={[]}
+            onRemoveEntry={() => {}}
+            onClearAll={() => {}}
+            onRestoreCode={() => {}}
+            onViewActiveScan={() => setActiveTab('threat_monitor')}
+          />
+        );
       default:
         return <ThreatMonitor />;
     }
