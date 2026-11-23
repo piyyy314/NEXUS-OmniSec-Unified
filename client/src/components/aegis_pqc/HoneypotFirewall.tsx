@@ -163,14 +163,14 @@ export function HoneypotFirewall() {
   };
 
   // Handle Quick Ban from log row
-  const handleQuickBan = async (ip: string, service: string, port: number) => {
+  const handleQuickBan = async (ip: string, serviceOrReason: string, port?: number) => {
     try {
       const res = await fetch("/api/firewall/block", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ip,
-          reason: `Honeypot Intercept (${service} :${port})`,
+          reason: port === undefined ? serviceOrReason : `Honeypot Intercept (${serviceOrReason} :${port})`,
           tool: "iptables"
         })
       });
@@ -481,7 +481,7 @@ export function HoneypotFirewall() {
       {/* SUB-TAB 0: WIRESHARK NETWORK PACKET INSPECTOR */}
       {activeSubTab === "inspection" && (
         <div className="animate-fade-in">
-          <NetworkPacketInspector initialLogs={logs} onFirewallBlock={handleQuickBan} />
+          <NetworkPacketInspector initialLogs={logs} onFirewallBlock={(ip, reason) => handleQuickBan(ip, reason)} />
         </div>
       )}
 
