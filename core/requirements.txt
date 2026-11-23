@@ -13,7 +13,7 @@ python-dotenv>=1.0.0
 
 # Cryptography & Post-Quantum Security
 cryptography>=50.0.2
-pycryptodome>=3.20.0
+pycryptodome>=4.5.0
 pqcrypto==0.3.4
 pyjwt>=2.9.1
 urllib3>=2.2.3
