@@ -158,11 +158,14 @@ class GhostHTTP(BaseTool):
         # Normalize URL
         base_url = target if target.startswith(("http://", "https://")) else f"https://{target}"
         self.output.section("GHOSTHTTP", f"HTTP Fingerprinting — {base_url}")
+        insecure_tls = bool(kwargs.get("insecure_tls", False))
+        if insecure_tls:
+            self.output.warning("TLS certificate verification is disabled by explicit request.")
 
         async with httpx.AsyncClient(
             timeout=10,
             follow_redirects=True,
-            verify=False,
+            verify=not insecure_tls,
             headers={"User-Agent": "Mozilla/5.0 (compatible; Shadow313/2.0)"},
         ) as client:
 
@@ -255,7 +258,7 @@ Provide:
             result["status_code"] = r.status_code
             result["headers"] = dict(r.headers)
             result["server"] = r.headers.get("server", "")
-            result["body_hash"] = hashlib.md5(r.content).hexdigest()
+            result["body_hash"] = hashlib.md5(r.content, usedforsecurity=False).hexdigest()
 
             # Extract title
             title_match = re.search(r"<title[^>]*>([^<]+)</title>", r.text, re.I)
