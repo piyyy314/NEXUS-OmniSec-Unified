@@ -2,30 +2,51 @@
 from __future__ import annotations
 
 import pytest
-from pqcrypto.sign import sphincs_sha2_128f_simple as slh
 
-from shadow313.v4.temporal_binding.temporal_binding import _sign_slh_dsa, TemporalBindingEngine
+try:
+    # pqcrypto 1.x: standardized FIPS 205 naming and keygen API.
+    from pqcrypto.sign.slh_dsa_sha2_128f import keygen, sign, verify
+except ImportError:
+    # pqcrypto 0.3.x compatibility.
+    from pqcrypto.sign.sphincs_sha2_128f_simple import (
+        generate_keypair as keygen,
+        sign,
+        verify,
+    )
+
+from shadow313.v4.temporal_binding.temporal_binding import (
+    TemporalBindingEngine,
+    _sign_slh_dsa,
+)
 
 
 class TestSLHDSAAvailability:
     def test_pqcrypto_importable(self):
-        assert slh is not None
+        assert callable(keygen)
+        assert callable(sign)
+        assert callable(verify)
 
     def test_key_generation_and_signature_verification(self):
-        public_key, secret_key = slh.generate_keypair()
+        public_key, secret_key = keygen()
         message = b"shadow313 test"
-        signature = slh.sign(secret_key, message)
+        signature = sign(secret_key, message)
         assert len(public_key) == 32
         assert len(secret_key) == 64
         assert len(signature) == 17088
-        result = slh.verify(public_key, message, signature)
+        result = verify(public_key, message, signature)
         assert result is None or result is True
 
     def test_tamper_detection(self):
-        public_key, secret_key = slh.generate_keypair()
-        signature = slh.sign(secret_key, b"original")
-        result = slh.verify(public_key, b"tampered", signature)
-        assert result is False
+        public_key, secret_key = keygen()
+        signature = sign(secret_key, b"original")
+        try:
+            result = verify(public_key, b"tampered", signature)
+        except Exception as exc:
+            # pqcrypto 1.x raises InvalidSignatureError for invalid signatures.
+            assert exc.__class__.__name__ == "InvalidSignatureError"
+        else:
+            # pqcrypto 0.3.x returns False for invalid signatures.
+            assert result is False
 
 
 class TestSignSLHDSA:
@@ -97,6 +118,7 @@ class TestHMACFallbackBehavior:
     def test_fallback_is_explicit_and_warned(self):
         import inspect
         from shadow313.v4.temporal_binding import temporal_binding as module
+
         source = inspect.getsource(module._sign_slh_dsa)
         assert "HMAC-SHA256 (fallback)" in source
         assert "CRQC-012" in source

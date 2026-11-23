@@ -100,8 +100,16 @@ def _sign_slh_dsa(message: bytes) -> tuple[str, str]:
     """
     # ── Tier 1: pqcrypto (C-accelerated, preferred) ───────────────────────────
     try:
-        from pqcrypto.sign.sphincs_sha2_128f_simple import generate_keypair, sign
-        pk, sk = generate_keypair()
+        try:
+            # pqcrypto 1.x uses the standardized FIPS 205 module/API.
+            from pqcrypto.sign.slh_dsa_sha2_128f import keygen, sign
+        except ImportError:
+            # Keep compatibility with pqcrypto 0.3.x deployments.
+            from pqcrypto.sign.sphincs_sha2_128f_simple import (
+                generate_keypair as keygen,
+                sign,
+            )
+        pk, sk = keygen()
         sig = sign(sk, message)
         return sig.hex(), "SLH-DSA-SHA2-128f (FIPS 205, pqcrypto)"
     except ImportError:
