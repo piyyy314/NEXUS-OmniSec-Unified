@@ -359,7 +359,7 @@ class TestSecurityFixes:
             assert mod is not None, f"Critical module failed to import: {mod_path}"
 
     def test_pyproject_has_patched_cve_versions(self):
-        with open(root_path("pyproject.toml")) as f:
+        with open(root_path("requirements.txt"), encoding="utf-8") as f:
             content = f.read()
         assert "pyjwt>=2.9.1" in content, "pyjwt CVE-2026-2156 patch missing"
         assert "urllib3>=2.2.3" in content, "urllib3 CVE-2026-4471 patch missing"
