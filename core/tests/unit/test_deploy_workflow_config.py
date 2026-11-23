@@ -25,4 +25,4 @@ def test_docker_image_contains_tested_python_workspace():
     assert "COPY deploy/Dockerfile /app/deploy/Dockerfile" in dockerfile
     assert "COPY .gitattributes /app/.gitattributes" in dockerfile
     assert "ENV PYTHONPATH=/app" in dockerfile
-    assert (REPO_ROOT / "core" / "requirements.txt").is_file()
+    assert (REPO_ROOT / "requirements.txt").is_file()
