@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import os
 import secrets
 import zipfile
 from pathlib import Path
@@ -9,7 +10,7 @@ from typing import Any
 from flask import Flask, jsonify, request, send_file
 
 app = Flask(__name__)
-BASE_DIR = (Path(__file__).resolve().parent / "corpus").resolve()
+BASE_DIR = Path(\n    os.environ.get("SHADOW313_CORPUS_DIR", str(Path.home() / ".shadow313" / "corpus"))\n).expanduser().resolve()
 BASE_DIR.mkdir(parents=True, exist_ok=True)
 
 
