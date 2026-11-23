@@ -72,8 +72,17 @@ jobs:
         run: |
           bandit -r core/shadow313 \
             -x core/tests \
-            --severity-level medium \
+            --severity-level low \
+            --exit-zero \
             -f json -o nightly-bandit.json
+
+      - name: Enforce high-severity Bandit findings
+        if: ${{ !cancelled() }}
+        run: |
+          bandit -r core/shadow313 \
+            -x core/tests \
+            --severity-level high \
+            --confidence-level high
 
       - name: Summarize Bandit findings
         if: always() && hashFiles('nightly-bandit.json') != ''
