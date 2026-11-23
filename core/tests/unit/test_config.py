@@ -17,6 +17,7 @@ class TestConfig:
 
     def test_deep_merge(self, tmp_path, monkeypatch):
         monkeypatch.delenv("SHADOW313_AI_BACKEND", raising=False)
+        monkeypatch.delenv("SHADOW313_AI_MODEL", raising=False)
         config_file = tmp_path / "config.yaml"
         config_file.write_text(
             "shadow313:\n  ai:\n    model: llama3:8b\n    backend: ollama\n"
