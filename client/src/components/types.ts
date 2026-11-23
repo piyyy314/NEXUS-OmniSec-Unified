@@ -73,3 +73,15 @@ export interface InspectedPacket {
     };
   };
 }
+
+export type SysCallAlert = Record<string, any>;
+export type ArchivedThreat = Record<string, any>;
+export type EbpfRule = Record<string, any>;
+export type TeePlatform = string;
+export type EnclaveMeasurement = Record<string, any>;
+export type SealedKeyVaultItem = Record<string, any>;
+export type AttestationQuote = Record<string, any>;
+export type PeFileMetadata = Record<string, any>;
+export type PeSection = Record<string, any>;
+export type SymbolicPath = Record<string, any>;
+export type SymbolicVariable = Record<string, any>;
