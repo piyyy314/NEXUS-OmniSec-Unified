@@ -16,8 +16,6 @@ env:
   PYTHON_VERSION: "3.12"
 
 jobs:
-
-  # ── Full dependency audit ─────────────────────────────────────────
   dependency-audit:
     name: Full Dependency Audit
     runs-on: ubuntu-24.04
@@ -28,18 +26,29 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Install and audit all deps
+      - name: Install project dependencies and audit tools
         run: |
-          pip install -e ".[dev]"
-          pip install pip-audit==2.7.3 safety==3.1.0 bandit==1.7.8
-          pip-audit --desc --format json -o nightly-pip-audit.json
-          safety check --full-report --json > nightly-safety.json || true
-          bandit -r shadow313/ nexus_toolkit/ \
-            -x shadow313/tests,tests \
+          python -m pip install --upgrade pip
+          python -m pip install -r core/requirements.txt
+          python -m pip install pip-audit==2.7.3 safety==3.1.0 bandit==1.7.8
+
+      - name: Audit declared Python dependencies
+        run: |
+          pip-audit --desc --format json --output nightly-pip-audit.json --requirement core/requirements.txt
+
+      - name: Run Safety dependency audit
+        run: |
+          safety check --file core/requirements.txt --full-report --json > nightly-safety.json
+
+      - name: Run Bandit source scan
+        run: |
+          bandit -r core/shadow313 \
+            -x core/tests \
             --severity-level medium \
-            -f json -o nightly-bandit.json || true
+            -f json -o nightly-bandit.json
 
       - name: Upload audit reports
+        if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: nightly-security-reports
@@ -47,9 +56,9 @@ jobs:
             nightly-pip-audit.json
             nightly-safety.json
             nightly-bandit.json
+          if-no-files-found: warn
           retention-days: 30
 
-  # ── Docker image scan ─────────────────────────────────────────────
   container-scan:
     name: Container Security Scan (Trivy)
     runs-on: ubuntu-24.04
@@ -58,7 +67,7 @@ jobs:
 
       - name: Build image for scanning
         run: |
-          docker build --target production -t shadow313-scan:nightly . || true
+          docker build --file deploy/Dockerfile --target production -t shadow313-scan:nightly .
 
       - name: Run Trivy container scan
         uses: aquasecurity/trivy-action@18f2510ee396bbf400402c11fb9d89a7634134e4 # v0.29.0
@@ -76,7 +85,6 @@ jobs:
           sarif_file: trivy-container.sarif
           category: trivy-container
 
-  # ── Secret history scan ───────────────────────────────────────────
   secret-history-scan:
     name: Full Git History Secret Scan
     runs-on: ubuntu-24.04
@@ -91,28 +99,28 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_SUMMARY: true
 
-  # ── Docker compose security check ─────────────────────────────────
   compose-security:
     name: Docker Compose Security Audit
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install checkov
-        run: pip install checkov==3.2.0
+      - name: Install Checkov
+        run: python -m pip install checkov==3.2.0
 
-      - name: Run checkov on docker-compose
+      - name: Run Checkov on Docker Compose
         run: |
-          checkov -f docker-compose.yml \
-            --framework dockerfile \
+          checkov -f deploy/docker-compose.yml \
+            --framework docker_compose \
             --output cli \
-            --soft-fail || true
+            --soft-fail
 
       - name: Verify security hardening
         run: |
           python3 << 'PYEOF'
           import sys
-          with open('docker-compose.yml') as f:
+
+          with open('deploy/docker-compose.yml', encoding='utf-8') as f:
               content = f.read()
 
           checks = {
@@ -127,7 +135,7 @@ jobs:
 
           failed = []
           for check, passed in checks.items():
-              status = "✅" if passed else "❌"
+              status = "PASS" if passed else "FAIL"
               print(f"  {status} {check}")
               if not passed:
                   failed.append(check)
@@ -135,6 +143,6 @@ jobs:
           if failed:
               print(f"\nFailed checks: {failed}")
               sys.exit(1)
-          else:
-              print("\n✅ All Docker security checks passed")
+
+          print("\nAll Docker security checks passed")
           PYEOF
