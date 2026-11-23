@@ -73,7 +73,7 @@ Before the formal assessment, conduct an internal readiness review against:
 ### 4.1 Automated Monitoring (Already Implemented)
 | Activity | Tool | Frequency | Evidence |
 |----------|------|-----------|---------|
-| Vulnerability scanning | Snyk + Bandit | Every commit (CI/CD) | CI/CD logs |
+| Vulnerability scanning | Trivy, pip-audit, Safety, Bandit, Gitleaks, and GitGuardian | PR/push/nightly (workflow path filters) | GitHub Actions runs and retained JSON/SARIF reports; Snyk quota-blocked, not a successful scan |
 | Security posture | shadow313_posture_scanner.py | Daily | SDS score output |
 | Test suite | pytest (2,071 tests) | Every commit | Test results |
 | 313-BIND chain integrity | ledger_engine.py verify | Continuous | Ledger chain |
