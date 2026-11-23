@@ -47,3 +47,73 @@ export interface IdsRule {
   severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   description: string;
 }
+
+
+export interface AlgorithmInfo {
+  id: string;
+  name: string;
+  type: "KEM" | "Signature";
+  description: string;
+  nistLevel: number;
+  pubKeySize: string;
+  privKeySize: string;
+  estimatedStrength: string;
+}
+
+export interface CodeArtifact {
+  id: string;
+  title: string;
+  filename: string;
+  language: string;
+  category: string;
+  version: string;
+  description: string;
+  prerequisites: string[];
+  executionCommand: string;
+  keyFeatures: string[];
+  mathematicalFoundations: string[];
+  code: string;
+}
+
+export interface AuditVulnerability {
+  algorithm: string;
+  severity: string;
+  threat: string;
+  lineMatch: string;
+  pqcReplacement: string;
+  mitigationSteps: string;
+  pqcReplacementCode: string;
+  isRemediated: boolean;
+}
+
+export interface AuditResult {
+  isVulnerable: boolean;
+  overallRiskScore: number;
+  remediationSummary: string;
+  vulnerabilities: AuditVulnerability[];
+}
+
+export interface AuditHistoryEntry {
+  id: string;
+  snippetName: string;
+  timestamp: string;
+  rawTimestamp: number;
+  initialVulnerabilitiesCount: number;
+  overallRiskScore: number;
+  remediationsPerformed: string[];
+  vulnerabilities: AuditVulnerability[];
+}
+
+export interface VulnerabilityTimelinePoint {
+  timeOffset: string;
+  label: string;
+  riskScore: number;
+  criticalCount: number;
+  highCount: number;
+  remediatedCount: number;
+  totalVulnerabilities?: number;
+  activeAlgorithms?: string[];
+  status: string;
+}
+
+export * from "./satexpert_types";
