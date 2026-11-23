@@ -1,3 +1,4 @@
+Flask>=3.1,<4
 # NEXUS OmniSec Unified — Core Dependencies
 # Python 3.10+
 
