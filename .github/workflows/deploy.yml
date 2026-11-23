@@ -2,9 +2,9 @@ name: Shadow313 NEXUS — Deploy to Vercel
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
 
 # Cancel in-progress runs on the same branch
 concurrency:
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DEFAULT_BRANCH:   master
+  DEFAULT_BRANCH:   main
   VERCEL_ORG_ID:     ${{ secrets.VERCEL_ORG_ID }}
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
