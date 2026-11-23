@@ -283,7 +283,7 @@ tr:last-child td{border-bottom:none;}
 </div>
 
 <div class="footer">
-  Shadow313 NEXUS · 313-BIND Verification Portal · Ottawa, ON, Canada · matarmohamad313@duck.com<br>
+  Shadow313 NEXUS · 313-BIND Verification Portal · Ottawa, ON, Canada · pitty313@proton.me<br>
   SLH-DSA FIPS 205 · SHA3-512 · IPFS · Zero-Trust · No account required · Open source verifiable
 </div>
 
@@ -554,7 +554,7 @@ function showResult(receipt) {
     {label:'🔗 View on IPFS', color:'rgba(6,182,212,0.1)', textColor:'var(--cyan)', border:'1px solid rgba(6,182,212,0.3)', fn:receipt.ipfs_anchored ? `window.open('https://ipfs.io/ipfs/${receipt.ipfs_cid}','_blank')` : "alert('Not anchored to IPFS')"},
     {label:'⬇ Download Receipt', color:'rgba(167,139,250,0.1)', textColor:'var(--purple)', border:'1px solid rgba(167,139,250,0.3)', fn:`downloadReceipt(${JSON.stringify(receipt)})`},
   ] : [
-    {label:'⚠ Report Tampering', color:'rgba(239,68,68,0.1)', textColor:'var(--red)', border:'1px solid rgba(239,68,68,0.3)', fn:"window.open('mailto:matarmohamad313@duck.com?subject=Tampered Receipt: '+encodeURIComponent(document.getElementById('bind-input').value))"},
+    {label:'⚠ Report Tampering', color:'rgba(239,68,68,0.1)', textColor:'var(--red)', border:'1px solid rgba(239,68,68,0.3)', fn:"window.open('mailto:pitty313@proton.me?subject=Tampered Receipt: '+encodeURIComponent(document.getElementById('bind-input').value))"},
   ];
   document.getElementById('verify-actions').innerHTML = actions.map(a =>
     `<button class="action-btn" onclick="${a.fn}" style="background:${a.color};color:${a.textColor};border:${a.border}">${a.label}</button>`
