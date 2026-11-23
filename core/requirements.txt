@@ -20,7 +20,7 @@ urllib3>=2.2.3
 packaging>=24.2
 
 # Quantum Computing & Simulation
-qiskit>=1.0.0
+qiskit>=2.6.2
 qiskit-aer>=0.14.0
 
 # Machine Learning & Threat Analytics
