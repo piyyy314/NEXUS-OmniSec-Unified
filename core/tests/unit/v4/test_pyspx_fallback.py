@@ -24,8 +24,8 @@ class TestSLHDSAAvailability:
     def test_tamper_detection(self):
         public_key, secret_key = slh.generate_keypair()
         signature = slh.sign(secret_key, b"original")
-        with pytest.raises((ValueError, TypeError)):
-            slh.verify(public_key, b"tampered", signature)
+        result = slh.verify(public_key, b"tampered", signature)
+        assert result is False
 
 
 class TestSignSLHDSA:
