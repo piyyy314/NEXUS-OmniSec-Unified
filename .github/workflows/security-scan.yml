@@ -66,7 +66,7 @@ jobs:
       - name: Run Safety dependency audit
         if: ${{ !cancelled() }}
         run: |
-          safety check --file core/requirements.txt --full-report --json > nightly-safety.json
+          safety check --file core/requirements.txt --json > nightly-safety.json
 
       - name: Run Bandit source scan
         if: ${{ !cancelled() }}
