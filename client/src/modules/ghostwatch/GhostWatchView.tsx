@@ -176,7 +176,7 @@ export const GhostWatchView: React.FC<GhostWatchViewProps> = ({ initialModule = 
       </div>
 
       {/* Footer Status Bar */}
-      <FooterBar activeModule={activeModule} />
+      <FooterBar />
 
       {/* Emergency Sanitize Modal */}
       <SanitizeModal

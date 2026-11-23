@@ -216,3 +216,6 @@ export const NIST_MIGRATION_TIMELINE = [
   { year: "2030", task: "Full transition deadline for CNSA web servers", state: "Planning Phase", desc: "All system access must employ fully quantum-resistant primitives" },
   { year: "2035", task: "The ultimate shutdown of legacy PKI (RSA / ECDSA / ECDH)", state: "Strict Goal", desc: "Hardware-level quantum processors easily crack legacy algorithms" }
 ];
+
+
+export { COMMON_SATELLITES, EARTH_RADIUS, GEO_ALTITUDE, SPEED_OF_LIGHT } from "./satexpert_constants";

@@ -13,7 +13,7 @@ import {
   saveUserSettingsToCloud, 
   fetchEventsFromCloud 
 } from '../services/firebaseService';
-import firebaseConfig from '../firebase-applet-config.json';
+import firebaseConfig from '../../satexpert_firebase-applet-config.json';
 import { TacticalEvent } from '../types';
 
 interface CloudSyncPortalProps {

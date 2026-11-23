@@ -103,7 +103,7 @@ def _sign_slh_dsa(message: bytes) -> tuple[str, str]:
         from pqcrypto.sign.sphincs_sha2_128f_simple import generate_keypair, sign
         pk, sk = generate_keypair()
         sig = sign(sk, message)
-        return sig.hex(), "SLH-DSA-SHA2-128f (FIPS 205)"
+        return sig.hex(), "SLH-DSA-SHA2-128f (FIPS 205, pqcrypto)"
     except ImportError:
         pass
     except Exception as _exc:

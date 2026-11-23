@@ -741,7 +741,7 @@ export default function Z3SymbolicExecutor({ triggerToast }: Z3SymbolicExecutorP
                       {Object.entries(activePath.symbolicState).map(([reg, val]) => (
                         <div key={reg} className="p-1.5 bg-white/5 rounded border border-white/5">
                           <span className="text-zinc-500 text-[10px] block">{reg}</span>
-                          <span className="text-zinc-200 font-bold">{val}</span>
+                          <span className="text-zinc-200 font-bold">{String(val)}</span>
                         </div>
                       ))}
                     </div>

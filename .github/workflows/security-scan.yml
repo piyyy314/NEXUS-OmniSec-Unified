@@ -4,6 +4,12 @@
 name: Nightly Security Scan
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/security-scan.yml"
+      - "core/**"
+      - "deploy/**"
   schedule:
     - cron: "0 2 * * *"
   workflow_dispatch:
@@ -16,8 +22,6 @@ env:
   PYTHON_VERSION: "3.12"
 
 jobs:
-
-  # ── Full dependency audit ─────────────────────────────────────────
   dependency-audit:
     name: Full Dependency Audit
     runs-on: ubuntu-24.04
@@ -28,18 +32,80 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Install and audit all deps
+      - name: Install project dependencies and audit tools
         run: |
-          pip install -e ".[dev]"
-          pip install pip-audit==2.7.3 safety==3.1.0 bandit==1.7.8
-          pip-audit --desc --format json -o nightly-pip-audit.json
-          safety check --full-report --json > nightly-safety.json || true
-          bandit -r shadow313/ nexus_toolkit/ \
-            -x shadow313/tests,tests \
-            --severity-level medium \
-            -f json -o nightly-bandit.json || true
+          python -m pip install --upgrade pip
+          python -m pip install -r core/requirements.txt
+          python -m pip install pip-audit==2.7.3 safety==3.1.0 marshmallow==3.26.1 bandit==1.7.8 typer==0.12.5 click==8.1.7
+
+      - name: Audit declared Python dependencies
+        run: |
+          pip-audit --desc --format json --output nightly-pip-audit.json --requirement core/requirements.txt
+
+      - name: Summarize dependency audit findings
+        if: always() && hashFiles('nightly-pip-audit.json') != ''
+        run: |
+          python3 << 'PYEOF'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("nightly-pip-audit.json").read_text(encoding="utf-8"))
+          dependencies = report if isinstance(report, list) else report.get("dependencies", [])
+          findings = [
+              (item.get("name", "unknown"), item.get("version", "unknown"), vuln)
+              for item in dependencies
+              for vuln in item.get("vulns", [])
+          ]
+          if not findings:
+              print("pip-audit: no known vulnerabilities found")
+          for name, version, vuln in findings:
+              fixes = ", ".join(vuln.get("fix_versions", [])) or "no fix version listed"
+              print(f"{name}=={version}: {vuln.get('id', 'unknown')} (fix: {fixes})")
+          PYEOF
+
+      - name: Run Safety dependency audit
+        if: ${{ !cancelled() }}
+        run: |
+          safety check --file core/requirements.txt --json > nightly-safety.json
+
+      - name: Run Bandit source scan
+        if: ${{ !cancelled() }}
+        run: |
+          bandit -r core/shadow313 \
+            -x core/tests \
+            --severity-level low \
+            --exit-zero \
+            -f json -o nightly-bandit.json
+
+      - name: Enforce high-severity Bandit findings
+        if: ${{ !cancelled() }}
+        run: |
+          bandit -r core/shadow313 \
+            -x core/tests \
+            --severity-level high \
+            --confidence-level high
+
+      - name: Summarize Bandit findings
+        if: always() && hashFiles('nightly-bandit.json') != ''
+        run: |
+          python3 << 'PYEOF'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("nightly-bandit.json").read_text(encoding="utf-8"))
+          results = report.get("results", [])
+          if not results:
+              print("Bandit: no findings")
+          for item in results:
+              print(
+                  f"{item.get('issue_severity')} {item.get('issue_confidence')} "
+                  f"{item.get('test_id')} {item.get('filename')}:{item.get('line_number')} "
+                  f"{item.get('issue_text')}"
+              )
+          PYEOF
 
       - name: Upload audit reports
+        if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: nightly-security-reports
@@ -47,9 +113,9 @@ jobs:
             nightly-pip-audit.json
             nightly-safety.json
             nightly-bandit.json
+          if-no-files-found: warn
           retention-days: 30
 
-  # ── Docker image scan ─────────────────────────────────────────────
   container-scan:
     name: Container Security Scan (Trivy)
     runs-on: ubuntu-24.04
@@ -58,25 +124,27 @@ jobs:
 
       - name: Build image for scanning
         run: |
-          docker build --target production -t shadow313-scan:nightly . || true
+          docker build --file deploy/Dockerfile --target production -t shadow313-scan:nightly .
 
       - name: Run Trivy container scan
-        uses: aquasecurity/trivy-action@18f2510ee396bbf400402c11fb9d89a7634134e4 # v0.29.0
-        with:
-          image-ref: "shadow313-scan:nightly"
-          severity: "CRITICAL,HIGH"
-          format: "sarif"
-          output: "trivy-container.sarif"
-          exit-code: "0"
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/workspace" \
+            aquasec/trivy:0.57.1 image \
+            --severity HIGH,CRITICAL \
+            --format sarif \
+            --output /workspace/trivy-container.sarif \
+            --exit-code 0 \
+            shadow313-scan:nightly
 
       - name: Upload Trivy SARIF
+        if: always() && hashFiles('trivy-container.sarif') != ''
         uses: github/codeql-action/upload-sarif@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
-        if: always()
         with:
           sarif_file: trivy-container.sarif
           category: trivy-container
 
-  # ── Secret history scan ───────────────────────────────────────────
   secret-history-scan:
     name: Full Git History Secret Scan
     runs-on: ubuntu-24.04
@@ -86,33 +154,33 @@ jobs:
           fetch-depth: 0
 
       - name: Run Gitleaks full history
-        uses: gitleaks/gitleaks-action@44c470ffa3e3e9f1cf3e1dc0c3d9843f68e56cc0 # v2.3.7
+        uses: gitleaks/gitleaks-action@83373cf2f8c4db6e24b41c1a9b086bb9619e9cd3 # v2.3.7
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_SUMMARY: true
 
-  # ── Docker compose security check ─────────────────────────────────
   compose-security:
     name: Docker Compose Security Audit
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install checkov
-        run: pip install checkov==3.2.0
-
-      - name: Run checkov on docker-compose
+      - name: Scan Docker Compose configuration with Trivy
         run: |
-          checkov -f docker-compose.yml \
-            --framework dockerfile \
-            --output cli \
-            --soft-fail || true
+          docker run --rm \
+            -v "$PWD:/workspace" \
+            aquasec/trivy:0.57.1 config \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            /workspace/deploy/docker-compose.yml
 
       - name: Verify security hardening
+        if: ${{ !cancelled() }}
         run: |
           python3 << 'PYEOF'
           import sys
-          with open('docker-compose.yml') as f:
+
+          with open('deploy/docker-compose.yml', encoding='utf-8') as f:
               content = f.read()
 
           checks = {
@@ -127,7 +195,7 @@ jobs:
 
           failed = []
           for check, passed in checks.items():
-              status = "✅" if passed else "❌"
+              status = "PASS" if passed else "FAIL"
               print(f"  {status} {check}")
               if not passed:
                   failed.append(check)
@@ -135,6 +203,6 @@ jobs:
           if failed:
               print(f"\nFailed checks: {failed}")
               sys.exit(1)
-          else:
-              print("\n✅ All Docker security checks passed")
+
+          print("\nAll Docker security checks passed")
           PYEOF
