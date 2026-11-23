@@ -37,10 +37,12 @@ jobs:
           pip-audit --desc --format json --output nightly-pip-audit.json --requirement core/requirements.txt
 
       - name: Run Safety dependency audit
+        if: ${{ !cancelled() }}
         run: |
           safety check --file core/requirements.txt --full-report --json > nightly-safety.json
 
       - name: Run Bandit source scan
+        if: ${{ !cancelled() }}
         run: |
           bandit -r core/shadow313 \
             -x core/tests \
@@ -105,17 +107,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Checkov
-        run: python -m pip install checkov==3.2.0
-
-      - name: Run Checkov on Docker Compose
-        run: |
-          checkov -f deploy/docker-compose.yml \
-            --framework docker_compose \
-            --output cli \
-            --soft-fail
+      - name: Scan Docker Compose configuration with Trivy
+        uses: aquasecurity/trivy-action@18f2510ee396bbf400402c11fb9d89a7634134e4 # v0.29.0
+        with:
+          scan-type: "config"
+          scan-ref: "deploy/docker-compose.yml"
+          severity: "CRITICAL,HIGH"
+          format: "table"
+          exit-code: "1"
 
       - name: Verify security hardening
+        if: ${{ !cancelled() }}
         run: |
           python3 << 'PYEOF'
           import sys
