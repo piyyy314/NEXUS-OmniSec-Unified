@@ -71,7 +71,7 @@ export interface CodeArtifact {
   prerequisites: string[];
   executionCommand: string;
   keyFeatures: string[];
-  mathematicalFoundations: string[];
+  mathematicalFoundations?: string[];
   code: string;
 }
 
@@ -105,6 +105,9 @@ export interface AuditHistoryEntry {
 }
 
 export interface VulnerabilityTimelinePoint {
+  id: string;
+  timestamp: string;
+  phase: string;
   timeOffset: string;
   label: string;
   riskScore: number;
