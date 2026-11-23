@@ -9,6 +9,7 @@ from __future__ import annotations
 import pytest
 import importlib
 import os
+from packaging.version import Version
 
 # Resolve workspace root regardless of where pytest runs from
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -364,7 +365,16 @@ class TestSecurityFixes:
         assert "pyjwt>=2.9.1" in content, "pyjwt CVE-2026-2156 patch missing"
         assert "urllib3>=2.2.3" in content, "urllib3 CVE-2026-4471 patch missing"
         assert "requests>=2.32.4" in content, "requests CVE-2026-4471 patch missing"
-        assert "click>=8.1.8" in content, "click CVE-2026-0892 patch missing"
+        click_minimum = next(
+            (
+                line.strip().split(">=", 1)[1]
+                for line in content.splitlines()
+                if line.strip().startswith("click>=")
+            ),
+            None,
+        )
+        assert click_minimum is not None, "click dependency requirement missing"
+        assert Version(click_minimum) >= Version("8.1.8"), "click CVE-2026-0892 patch missing"
 
     def test_gitattributes_enforces_lf(self):
         with open(root_path(".gitattributes")) as f:
