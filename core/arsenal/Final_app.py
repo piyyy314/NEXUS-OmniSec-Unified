@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import io
-import random
+import secrets
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -141,7 +141,7 @@ def preview_selected():
 # ---------------- Quantum Module ----------------
 def quantum_random_bits(count: int = 8) -> list[int]:
     bounded_count = max(1, min(int(count), 128))
-    return [random.choice((0, 1)) for _ in range(bounded_count)]
+    return [secrets.choice((0, 1)) for _ in range(bounded_count)]
 
 
 def grover_search(dataset: list[int], target: int) -> int | None:
@@ -151,13 +151,13 @@ def grover_search(dataset: list[int], target: int) -> int | None:
 
 @app.get("/quantum_random")
 def quantum_random():
-    return jsonify({"random_bits": quantum_random_bits(16)})
+    return jsonify({"random_bits": quantum_random_bits(16), "source": "OS-backed CSPRNG; not quantum hardware"})
 
 
 @app.get("/quantum_search")
 def quantum_search():
     dataset = list(range(100))
-    target = random.choice(dataset)
+    target = secrets.randbelow(len(dataset))
     found = grover_search(dataset, target)
     return jsonify({"target": target, "found": found, "simulation": "classical-demo"})
 
@@ -207,7 +207,7 @@ INDEX_HTML = """
 </head>
 <body>
   <h1>Quantum Corpus Analytics App</h1>
-  <p>Local demonstration interface for synthetic corpus samples, quantum-themed simulations, and analytics.</p>
+  <p>Local demonstration interface for synthetic corpus samples, classical simulations, and analytics. The random-bit endpoint uses the operating system CSPRNG, not quantum hardware.</p>
   <p id="status" role="status" aria-live="polite"></p>
   <nav>
     <button onclick="showTab('corpus')">Corpus Builder</button>
@@ -228,7 +228,7 @@ INDEX_HTML = """
   <section id="quantum" class="tab panel">
     <h2>Quantum Simulation</h2>
     <div class="row">
-      <button onclick="getQuantumRandom()">Generate Random Bits</button>
+      <button onclick="getQuantumRandom()">Generate CSPRNG Bits (Demo)</button>
       <button onclick="runGroverSearch()">Run Search Demonstration</button>
     </div>
     <pre id="quantumOutput"></pre>
