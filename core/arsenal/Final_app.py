@@ -10,7 +10,9 @@ from typing import Any
 from flask import Flask, jsonify, request, send_file
 
 app = Flask(__name__)
-BASE_DIR = Path(\n    os.environ.get("SHADOW313_CORPUS_DIR", str(Path.home() / ".shadow313" / "corpus"))\n).expanduser().resolve()
+BASE_DIR = Path(
+    os.environ.get("SHADOW313_CORPUS_DIR", str(Path.home() / ".shadow313" / "corpus"))
+).expanduser().resolve()
 BASE_DIR.mkdir(parents=True, exist_ok=True)
 
 
