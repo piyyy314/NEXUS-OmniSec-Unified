@@ -282,8 +282,10 @@ class TestUnusedVariablesFix:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 class TestRegressionSafety:
-    def test_config_still_works(self, tmp_path):
+    def test_config_still_works(self, tmp_path, monkeypatch):
         """Verify config module still works after encoding fix."""
+        monkeypatch.delenv("SHADOW313_AI_BACKEND", raising=False)
+        monkeypatch.delenv("SHADOW313_AI_MODEL", raising=False)
         from shadow313.core.config import Config
         cfg = Config(config_path=tmp_path / "config.yaml")
         assert cfg.get("ai", "backend") == "ollama"
