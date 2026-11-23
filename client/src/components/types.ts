@@ -85,3 +85,77 @@ export type PeFileMetadata = Record<string, any>;
 export type PeSection = Record<string, any>;
 export type SymbolicPath = Record<string, any>;
 export type SymbolicVariable = Record<string, any>;
+
+export interface GeneratedKey {
+  id: string;
+  algorithmName: string;
+  algorithmType: "KEM" | "Signature";
+  timestamp: string;
+  publicKeyHex: string;
+  privateKeyHex: string;
+  keySizeBits: number;
+  entropyBits: number;
+  nistLevel: number;
+  generationSpeedMs: number;
+  estimatedLifetime: string;
+  quantumCrackResistance: string;
+}
+
+export interface LogEntry {
+  id: string;
+  timestamp: string;
+  component: string;
+  message: string;
+  level: "INFO" | "SECURE" | "WARN" | "CRITICAL" | "COUNTER";
+  threatType?: string;
+}
+
+export type ThreatScenarioType = string;
+
+export interface SocLogEvent {
+  id: string;
+  timestamp: string;
+  type: "INFO" | "BLOCK" | "ALERT" | "RESTORE" | "WARN" | "SECURE" | "CRITICAL";
+  message: string;
+  source: string;
+  severity: "low" | "medium" | "high" | "critical";
+}
+
+export interface HoneypotHit {
+  id: string;
+  time: string;
+  ip: string;
+  port: number;
+  service: string;
+  action: string;
+}
+
+export interface FimRecord {
+  id: string;
+  time: string;
+  file: string;
+  action: string;
+  oldHash: string;
+  newHash: string;
+}
+
+export interface AnomalyRecord {
+  id: string;
+  time: string;
+  packetSize: number;
+  durationMs: number;
+  anomalyScore: number;
+  status: string;
+}
+
+export type AppTrack = "defense" | "quantum" | "vault";
+
+export interface QuantumNodeMetrics {
+  nodeId: string;
+  quadrant: string;
+  qubitCount: number;
+  entropyBits: number;
+  maxBondDim: number;
+  status: string;
+  executionTimeMs: number;
+}
