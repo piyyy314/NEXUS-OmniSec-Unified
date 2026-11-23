@@ -360,21 +360,41 @@ class TestSecurityFixes:
             assert mod is not None, f"Critical module failed to import: {mod_path}"
 
     def test_pyproject_has_patched_cve_versions(self):
+        from packaging.requirements import Requirement
+
         with open(root_path("requirements.txt"), encoding="utf-8") as f:
             content = f.read()
-        assert "pyjwt>=2.9.1" in content, "pyjwt CVE-2026-2156 patch missing"
-        assert "urllib3>=2.2.3" in content, "urllib3 CVE-2026-4471 patch missing"
-        assert "requests>=2.32.4" in content, "requests CVE-2026-4471 patch missing"
-        click_minimum = next(
-            (
-                line.strip().split(">=", 1)[1]
-                for line in content.splitlines()
-                if line.strip().startswith("click>=")
-            ),
-            None,
-        )
-        assert click_minimum is not None, "click dependency requirement missing"
-        assert Version(click_minimum) >= Version("8.1.8"), "click CVE-2026-0892 patch missing"
+
+        requirements = {}
+        for raw_line in content.splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith(("#", "-")):
+                continue
+            try:
+                requirement = Requirement(line)
+            except Exception:
+                continue
+            requirements[requirement.name.lower()] = requirement
+
+        def assert_minimum(package: str, minimum: str, advisory: str) -> None:
+            requirement = requirements.get(package)
+            assert requirement is not None, f"{package} dependency requirement missing"
+            lower_bounds = [
+                Version(spec.version)
+                for spec in requirement.specifier
+                if spec.operator in {">=", "==", "~="}
+            ]
+            assert lower_bounds, f"{package} must declare a lower version bound"
+            assert max(lower_bounds) >= Version(minimum), (
+                f"{package} {advisory} patch missing: "
+                f"declared {requirement.specifier}, expected at least {minimum}"
+            )
+
+        # Compare semantic lower bounds so newer Dependabot upgrades remain valid.
+        assert_minimum("pyjwt", "2.9.1", "CVE-2026-2156")
+        assert_minimum("urllib3", "2.2.3", "CVE-2026-4471")
+        assert_minimum("requests", "2.32.4", "CVE-2026-4471")
+        assert_minimum("click", "8.1.8", "CVE-2026-0892")
 
     def test_gitattributes_enforces_lf(self):
         with open(root_path(".gitattributes")) as f:
