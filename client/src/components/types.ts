@@ -115,7 +115,7 @@ export type ThreatScenarioType = string;
 export interface SocLogEvent {
   id: string;
   timestamp: string;
-  type: "INFO" | "BLOCK" | "ALERT" | "RESTORE" | "WARN" | "SECURE" | "CRITICAL";
+  type: "INFO" | "BLOCK" | "ALERT" | "RESTORE" | "WARN" | "SECURE" | "CRITICAL" | "PQC";
   message: string;
   source: string;
   severity: "low" | "medium" | "high" | "critical";
@@ -148,7 +148,7 @@ export interface AnomalyRecord {
   status: string;
 }
 
-export type AppTrack = "defense" | "quantum" | "vault";
+export type AppTrack = "defense" | "quantum" | "vault" | "docs";
 
 export interface QuantumNodeMetrics {
   nodeId: string;
