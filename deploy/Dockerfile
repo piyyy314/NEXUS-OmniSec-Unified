@@ -20,7 +20,8 @@ COPY .github/workflows/deploy.yml /app/.github/workflows/deploy.yml
 COPY deploy/Dockerfile /app/deploy/Dockerfile
 COPY .gitattributes /app/.gitattributes
 RUN pip install --no-cache-dir --upgrade pip wheel \
-    && pip install --no-cache-dir --prefix=/install -r /app/requirements.txt
+    && pip install --no-cache-dir --prefix=/install -r /app/requirements.txt \
+    && pip install --no-cache-dir --prefix=/install --ignore-installed 'packaging>=24.2'
 
 FROM python:3.12-slim AS production
 ARG HTTP_PROXY
