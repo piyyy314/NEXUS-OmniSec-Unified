@@ -50,7 +50,7 @@ jobs:
           from pathlib import Path
 
           report = json.loads(Path("nightly-pip-audit.json").read_text(encoding="utf-8"))
-          dependencies = report.get("dependencies", report if isinstance(report, list) else [])
+          dependencies = report if isinstance(report, list) else report.get("dependencies", [])
           findings = [
               (item.get("name", "unknown"), item.get("version", "unknown"), vuln)
               for item in dependencies
