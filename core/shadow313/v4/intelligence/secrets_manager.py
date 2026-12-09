@@ -32,6 +32,7 @@ Secret classes:
 """
 
 import hashlib
+import json
 import math
 import os
 import re
@@ -41,7 +42,18 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Optional
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Prevent forwarding Vault tokens to redirect destinations."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 # ── Secret Classification ─────────────────────────────────────────────────────
 
@@ -315,19 +327,68 @@ class SecretsValidator:
         self._check_vault()
 
     def _check_vault(self) -> None:
-        """Check if Vault is reachable."""
+        """Check an HTTPS Vault health endpoint without following redirects."""
         if not self.vault_url:
             return
-        try:
-            import urllib.request
-            req = urllib.request.Request(
-                f"{self.vault_url}/v1/sys/health",
-                headers={"User-Agent": "shadow313-nexus/4.0.0"},
-            )
-            with urllib.request.urlopen(req, timeout=2) as resp:
-                self._vault_available = resp.status in (200, 429, 472, 473)
-        except Exception:
+        parsed = urlsplit(self.vault_url)
+        if parsed.scheme != "https" or not parsed.hostname:
             self._vault_available = False
+            return
+        request = Request(
+            f"{self.vault_url.rstrip('/')}/v1/sys/health",
+            headers={"User-Agent": "shadow313-nexus/4.0.0", "Accept": "application/json"},
+        )
+        try:
+            with build_opener(_NoRedirectHandler()).open(request, timeout=5) as response:
+                self._vault_available = response.status == 200
+        except (HTTPError, URLError, TimeoutError, OSError, ValueError):
+            self._vault_available = False
+
+    def _get_from_vault(self, secret_name: str) -> Optional[str]:
+        """Read KV v2 using a short-lived workload-issued Vault token.
+
+        VAULT_TOKEN must be supplied by Vault Agent or workload identity. This
+        method never follows redirects and never logs tokens or secret values.
+        """
+        config = SECRET_REGISTRY.get(secret_name)
+        token = os.environ.get("VAULT_TOKEN", "").strip()
+        if not config or not self.vault_url or not token:
+            return None
+        parsed = urlsplit(self.vault_url)
+        if parsed.scheme != "https" or not parsed.hostname:
+            return None
+        path = config.get("vault_path")
+        key = config.get("vault_key")
+        if (
+            not isinstance(path, str)
+            or not path.startswith("secret/data/")
+            or ".." in path.split("/")
+            or not isinstance(key, str)
+            or not key
+        ):
+            return None
+        request = Request(
+            f"{self.vault_url.rstrip('/')}/v1/{path}",
+            headers={"X-Vault-Token": token, "Accept": "application/json"},
+        )
+        try:
+            with build_opener(_NoRedirectHandler()).open(request, timeout=5) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            data = payload.get("data", {})
+            if isinstance(data, dict) and isinstance(data.get("data"), dict):
+                data = data["data"]
+            value = data.get(key) if isinstance(data, dict) else None
+            return value if isinstance(value, str) and value else None
+        except (
+            HTTPError,
+            URLError,
+            TimeoutError,
+            OSError,
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+            AttributeError,
+        ):
+            return None
 
     def validate_all(self, fail_fast: bool = False) -> SecretsAuditReport:
         """
@@ -543,13 +604,13 @@ VAULT_CONFIG = {
     "rotation_policies": {
         SecretClass.CRITICAL.value: {
             "interval":    "24h",
-            "auto_rotate": True,
+            "auto_rotate": False,
             "notify":      True,
             "description": "JWT secrets, API keys — rotate every 24 hours",
         },
         SecretClass.HIGH.value: {
             "interval":    "7d",
-            "auto_rotate": True,
+            "auto_rotate": False,
             "notify":      True,
             "description": "Service tokens — rotate every 7 days",
         },
