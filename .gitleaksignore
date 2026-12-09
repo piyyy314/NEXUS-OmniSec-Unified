@@ -44,3 +44,7 @@ bbdc40a339e58c8131b7d65026994087226122f1:core/tests/unit/v4/test_webshell_detect
 bbdc40a339e58c8131b7d65026994087226122f1:docs/crqc001_exploit_simulation.md:generic-api-key:328
 bbdc40a339e58c8131b7d65026994087226122f1:docs/crqc001_exploit_simulation.md:generic-api-key:348
 bbdc40a339e58c8131b7d65026994087226122f1:docs/workstation_setup/vps_advanced_hardening.md:private-key:1175
+bbdc40a339e58c8131b7d65026994087226122f1:.github/workflows/vault-secrets.yml:generic-api-key:65
+bbdc40a339e58c8131b7d65026994087226122f1:core/shadow313/tools/deepstash/patterns.py:private-key:35
+bbdc40a339e58c8131b7d65026994087226122f1:core/tests/unit/v4/test_deepstash.py:jwt:111
+bbdc40a339e58c8131b7d65026994087226122f1:docs/workstation_setup/apt_breach_simulation.md:curl-auth-header:536
