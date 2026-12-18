@@ -437,3 +437,24 @@ class TestPatternDetection:
         pattern_issues = [i for i in result.issues if "pattern" in i.lower() or "AWS" in i]
         # AWS key is short — may fail length check first
         assert not result.valid  # Should fail for some reason
+
+# ── Vault transport and rotation ownership regressions ────────────────────────
+
+def test_vault_client_rejects_non_https_endpoint(monkeypatch):
+    monkeypatch.setenv("VAULT_TOKEN", "short-lived-test-token")
+    validator = SecretsValidator(vault_url="http://vault.example")
+    assert validator._vault_available is False
+    assert validator._get_from_vault("SHADOW313_API_KEY") is None
+
+
+def test_vault_read_requires_a_workload_token(monkeypatch):
+    monkeypatch.delenv("VAULT_TOKEN", raising=False)
+    validator = SecretsValidator()
+    validator.vault_url = "https://vault.example"
+    assert validator._get_from_vault("SHADOW313_API_KEY") is None
+
+
+def test_this_repository_does_not_claim_automatic_secret_rotation():
+    schedule = get_secret_rotation_schedule()
+    assert schedule
+    assert all(item["auto_rotate"] is False for item in schedule)

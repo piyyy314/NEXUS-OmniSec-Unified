@@ -5,15 +5,15 @@ Hardened Secrets Management — Shadow313 NEXUS v4
 
 Implements a layered secrets strategy:
 
-Layer 1 — GitHub Actions OIDC (CI/CD pipeline)
-  - Keyless authentication via OIDC tokens
-  - No long-lived credentials in GitHub Secrets
-  - Dynamic tokens for GHCR, PyPI, AWS
+Layer 1 — Workload identity (CI/CD and runtime)
+  - OIDC or Vault Agent supplies short-lived tokens
+  - No long-lived Vault tokens or app credentials in GitHub Secrets
+  - Central GitHub Actions OIDC rotation is maintained by Shadow313-Nexus
 
 Layer 2 — HashiCorp Vault (runtime secrets)
-  - Dynamic secrets with TTL and auto-rotation
-  - AppRole + JWT auth for containers
-  - Audit log for every secret access
+  - Runtime reads use short-lived workload-issued tokens
+  - TTL/lease and audit logging are enforced
+  - This repository does not run an automatic rotation controller
 
 Layer 3 — Environment validation (fail-fast)
   - Validates all required secrets at startup
@@ -21,8 +21,8 @@ Layer 3 — Environment validation (fail-fast)
   - Enforces minimum entropy requirements
 
 Layer 4 — Secret rotation policy
-  - Automatic rotation schedules per secret class
-  - Rotation receipts anchored to 313-BIND
+  - Recommended rotation intervals and rotation-due reporting only
+  - No automatic rotation is performed by this repository
 
 Secret classes:
   CRITICAL  — rotate every 24h (API keys, JWT secrets)
@@ -32,6 +32,7 @@ Secret classes:
 """
 
 import hashlib
+import json
 import math
 import os
 import re
@@ -41,15 +42,26 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Optional
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Prevent forwarding Vault tokens to redirect destinations."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 # ── Secret Classification ─────────────────────────────────────────────────────
 
 class SecretClass(str, Enum):
-    CRITICAL = "CRITICAL"   # Rotate every 24h — JWT, API keys
-    HIGH     = "HIGH"       # Rotate every 7d  — service tokens
-    MEDIUM   = "MEDIUM"     # Rotate every 30d — integration keys
-    LOW      = "LOW"        # Rotate every 90d — non-sensitive config
+    CRITICAL = "CRITICAL"   # Policy target: 24h — JWT, API keys
+    HIGH     = "HIGH"       # Policy target: 7d  — service tokens
+    MEDIUM   = "MEDIUM"     # Policy target: 30d — integration keys
+    LOW      = "LOW"        # Policy target: 90d — non-sensitive config
 
 
 class SecretSource(str, Enum):
@@ -63,7 +75,7 @@ class SecretSource(str, Enum):
 # ── Secret Registry ───────────────────────────────────────────────────────────
 
 SECRET_REGISTRY: dict[str, dict] = {
-    # ── Critical secrets (rotate every 24h) ──────────────────────────
+     # ── Critical secrets (24h policy target) ──────────────────────────
     "WEBUI_SECRET_KEY": {
         "class":       SecretClass.CRITICAL,
         "description": "Open WebUI JWT signing key",
@@ -98,7 +110,7 @@ SECRET_REGISTRY: dict[str, dict] = {
         "env_var":     "LEDGER_API_TOKEN",
     },
 
-    # ── High secrets (rotate every 7d) ───────────────────────────────
+     # ── High secrets (7d policy target) ───────────────────────────────
     "HETZNER_API_TOKEN": {
         "class":       SecretClass.HIGH,
         "description": "Hetzner Cloud API token for VPS management",
@@ -122,7 +134,7 @@ SECRET_REGISTRY: dict[str, dict] = {
         "env_var":     "VERCEL_TOKEN",
     },
 
-    # ── Medium secrets (rotate every 30d) ────────────────────────────
+     # ── Medium secrets (30d policy target) ────────────────────────────
     "SHADOW313_SHODAN_KEY": {
         "class":       SecretClass.MEDIUM,
         "description": "Shodan API key for OSINT recon",
@@ -146,7 +158,7 @@ SECRET_REGISTRY: dict[str, dict] = {
         "env_var":     "SHADOW313_GREYNOISE_KEY",
     },
 
-    # ── Low secrets (rotate every 90d) ───────────────────────────────
+     # ── Low secrets (90d policy target) ───────────────────────────────
     "OLLAMA_DEFAULT_MODEL": {
         "class":       SecretClass.LOW,
         "description": "Default Ollama model name",
@@ -315,19 +327,70 @@ class SecretsValidator:
         self._check_vault()
 
     def _check_vault(self) -> None:
-        """Check if Vault is reachable."""
+        """Check an HTTPS Vault health endpoint without following redirects."""
         if not self.vault_url:
             return
-        try:
-            import urllib.request
-            req = urllib.request.Request(
-                f"{self.vault_url}/v1/sys/health",
-                headers={"User-Agent": "shadow313-nexus/4.0.0"},
-            )
-            with urllib.request.urlopen(req, timeout=2) as resp:
-                self._vault_available = resp.status in (200, 429, 472, 473)
-        except Exception:
+        parsed = urlsplit(self.vault_url)
+        if parsed.scheme != "https" or not parsed.hostname:
             self._vault_available = False
+            return
+        request = Request(
+            f"{self.vault_url.rstrip('/')}/v1/sys/health",
+            headers={"User-Agent": "shadow313-nexus/4.0.0", "Accept": "application/json"},
+        )
+        try:
+            with build_opener(_NoRedirectHandler()).open(request, timeout=5) as response:
+                self._vault_available = response.status == 200
+        except HTTPError as exc:
+            self._vault_available = exc.code in (429, 472, 473)
+        except (URLError, TimeoutError, OSError, ValueError):
+            self._vault_available = False
+
+    def _get_from_vault(self, secret_name: str) -> Optional[str]:
+        """Read KV v2 using a short-lived workload-issued Vault token.
+
+        VAULT_TOKEN must be supplied by Vault Agent or workload identity. This
+        method never follows redirects and never logs tokens or secret values.
+        """
+        config = SECRET_REGISTRY.get(secret_name)
+        token = os.environ.get("VAULT_TOKEN", "").strip()
+        if not config or not self.vault_url or not token:
+            return None
+        parsed = urlsplit(self.vault_url)
+        if parsed.scheme != "https" or not parsed.hostname:
+            return None
+        path = config.get("vault_path")
+        key = config.get("vault_key")
+        if (
+            not isinstance(path, str)
+            or not path.startswith("secret/data/")
+            or ".." in path.split("/")
+            or not isinstance(key, str)
+            or not key
+        ):
+            return None
+        request = Request(
+            f"{self.vault_url.rstrip('/')}/v1/{path}",
+            headers={"X-Vault-Token": token, "Accept": "application/json"},
+        )
+        try:
+            with build_opener(_NoRedirectHandler()).open(request, timeout=5) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            data = payload.get("data", {})
+            if isinstance(data, dict) and isinstance(data.get("data"), dict):
+                data = data["data"]
+            value = data.get(key) if isinstance(data, dict) else None
+            return value if isinstance(value, str) and value else None
+        except (
+            HTTPError,
+            URLError,
+            TimeoutError,
+            OSError,
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+            AttributeError,
+        ):
+            return None
 
     def validate_all(self, fail_fast: bool = False) -> SecretsAuditReport:
         """
@@ -543,27 +606,27 @@ VAULT_CONFIG = {
     "rotation_policies": {
         SecretClass.CRITICAL.value: {
             "interval":    "24h",
-            "auto_rotate": True,
+            "auto_rotate": False,
             "notify":      True,
-            "description": "JWT secrets, API keys — rotate every 24 hours",
+            "description": "JWT secrets, API keys — 24-hour policy target; automation is managed centrally",
         },
         SecretClass.HIGH.value: {
             "interval":    "7d",
-            "auto_rotate": True,
+            "auto_rotate": False,
             "notify":      True,
-            "description": "Service tokens — rotate every 7 days",
+            "description": "Service tokens — 7-day policy target; no local rotation controller",
         },
         SecretClass.MEDIUM.value: {
             "interval":    "30d",
             "auto_rotate": False,
             "notify":      True,
-            "description": "Integration keys — rotate every 30 days",
+            "description": "Integration keys — 30-day policy target; no local rotation controller",
         },
         SecretClass.LOW.value: {
             "interval":    "90d",
             "auto_rotate": False,
             "notify":      False,
-            "description": "Non-sensitive config — rotate every 90 days",
+            "description": "Non-sensitive config — 90-day policy target; no local rotation controller",
         },
     },
 }
