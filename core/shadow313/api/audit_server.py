@@ -1,4 +1,3 @@
-from __future__ import annotations
 """
 shadow313.api.audit_server
 ───────────────────────────
@@ -13,22 +12,26 @@ Routes:
   GET  /api/health               — Health check
 """
 
+from __future__ import annotations
+
 import hashlib
-from importlib.util import find_spec
 import json
 import logging
 import math
+import os
 import time
 from datetime import UTC, datetime
+from importlib.util import find_spec
 from typing import Any
 
 logger = logging.getLogger("shadow313.api.audit_server")
 
 # ── Optional FastAPI ──────────────────────────────────────────────────────────
 try:
-    from fastapi import FastAPI
+    from fastapi import Depends, FastAPI, Request
     from fastapi.middleware.cors import CORSMiddleware
-    from pydantic import BaseModel
+    from pydantic import BaseModel, ConfigDict, Field
+
     HAS_FASTAPI = True
 except ImportError:
     HAS_FASTAPI = False
@@ -43,6 +46,8 @@ _audit_chain: list[dict[str, Any]] = []
 
 def _add_to_chain(payload: dict[str, Any], bind_id: str | None = None) -> dict[str, Any]:
     """Add a receipt to the in-memory 313-BIND audit chain."""
+    if len(_audit_chain) >= 1000:
+        raise RuntimeError("Audit store full; configure persistent storage")
     ts = time.time_ns()
     ts = int(str(ts)[:-3] + "313")
 
@@ -61,7 +66,7 @@ def _add_to_chain(payload: dict[str, Any], bind_id: str | None = None) -> dict[s
         "timestamp_iso": datetime.now(UTC).isoformat(),
         "payload_hash": payload_hash,
         "chain_hash": chain_hash,
-        "signature_algorithm": "SLH-DSA-SHAKE-128f (FIPS 205) — simulated",
+        "signature_algorithm": "UNSIGNED-SHA3-512-DEMO",
         "ipfs_anchored": False,
         "ipfs_cid": None,
     }
@@ -104,37 +109,50 @@ def _calculate_link_budget(params: dict) -> dict:
 
 # ── Pydantic models (module-level to avoid Pydantic forward-ref issues) ───────
 if HAS_FASTAPI:
+
     class AuditCodeRequest(BaseModel):
         code: str
         language: str = "python"
         depth: str = "tactical"
 
     class LinkBudgetRequest(BaseModel):
-        frequency_ghz: float = 11.7
-        distance_km: float = 38500.0
+        model_config = ConfigDict(allow_inf_nan=False)
+        frequency_ghz: float = Field(11.7, gt=0, le=1000)
+        distance_km: float = Field(38500.0, gt=0, le=1e9)
         tx_power_dbw: float = 10.0
         tx_gain_dbi: float = 45.0
         rx_gain_dbi: float = 32.0
         noise_figure_db: float = 1.5
-        bandwidth_mhz: float = 36.0
+        bandwidth_mhz: float = Field(36.0, gt=0, le=1e6)
         satellite: str = "GEO"
 
 
 # ── FastAPI app factory ───────────────────────────────────────────────────────
-def create_app() -> Any:
+def create_app(api_key: str | None = None) -> Any:
     """Create and return the Shadow313 audit FastAPI app."""
     if not HAS_FASTAPI:
         raise RuntimeError("FastAPI not installed. pip install fastapi uvicorn")
 
+    from shadow313.api.access import authorize, install_limits
+
+    def verify_access(request: Request):
+        authorize(request, api_key if api_key is not None else os.environ.get("SHADOW313_API_KEY"))
+
     app = FastAPI(
+        dependencies=[Depends(verify_access)],
         title="Shadow313 NEXUS Audit Server",
         description="313-BIND audit chain, PQC code auditing, VSAT link budget",
         version="4.0.0",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
     )
+
+    install_limits(app)
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=["http://localhost:3000", "http://localhost:7313"],
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -175,29 +193,37 @@ def create_app() -> Any:
         ]
         for pattern, cwe, severity, description in _pats:
             if pattern.lower() in code.lower():
-                findings.append({
-                    "pattern": pattern,
-                    "cwe": cwe,
-                    "severity": severity,
-                    "description": description,
-                })
+                findings.append(
+                    {
+                        "pattern": pattern,
+                        "cwe": cwe,
+                        "severity": severity,
+                        "description": description,
+                    }
+                )
 
-        receipt = _add_to_chain({
-            "type": "code_audit",
-            "language": req.language,
-            "depth": req.depth,
-            "findings_count": len(findings),
-            "code_hash": hashlib.sha3_256(code.encode()).hexdigest()[:16],
-        })
+        receipt = _add_to_chain(
+            {
+                "type": "code_audit",
+                "language": req.language,
+                "depth": req.depth,
+                "findings_count": len(findings),
+                "code_hash": hashlib.sha3_256(code.encode()).hexdigest()[:16],
+            }
+        )
 
         return {
             "status": "complete",
             "findings": findings,
             "findings_count": len(findings),
             "risk_level": (
-                "CRITICAL" if any(f["severity"] == "CRITICAL" for f in findings) else
-                "HIGH"     if any(f["severity"] == "HIGH"     for f in findings) else
-                "MEDIUM"   if findings else "LOW"
+                "CRITICAL"
+                if any(f["severity"] == "CRITICAL" for f in findings)
+                else (
+                    "HIGH"
+                    if any(f["severity"] == "HIGH" for f in findings)
+                    else "MEDIUM" if findings else "LOW"
+                )
             ),
             "receipt": receipt,
             "language": req.language,
@@ -208,16 +234,14 @@ def create_app() -> Any:
     async def get_audit_chain(limit: int = 50):
         """Return the 313-BIND audit receipt chain."""
         chain = _audit_chain[-limit:]
-        valid = all(
-            receipt["bind_index"] == i
-            for i, receipt in enumerate(_audit_chain)
-        )
+        valid = all(receipt["bind_index"] == i for i, receipt in enumerate(_audit_chain))
         return {
             "chain": chain,
             "total_receipts": len(_audit_chain),
             "returned": len(chain),
             "chain_valid": valid,
-            "algorithm": "SHA3-512 + SLH-DSA-SHAKE-128f (FIPS 205)",
+            "algorithm": "UNSIGNED-SHA3-512-DEMO",
+            "cryptographically_verified": False,
         }
 
     @app.post("/api/link-budget")
@@ -225,12 +249,14 @@ def create_app() -> Any:
         """Calculate VSAT link budget."""
         params = req.model_dump()
         result = _calculate_link_budget(params)
-        receipt = _add_to_chain({
-            "type": "link_budget",
-            "satellite": req.satellite,
-            "frequency_ghz": req.frequency_ghz,
-            "snr_db": result["snr_db"],
-        })
+        receipt = _add_to_chain(
+            {
+                "type": "link_budget",
+                "satellite": req.satellite,
+                "frequency_ghz": req.frequency_ghz,
+                "snr_db": result["snr_db"],
+            }
+        )
         result["receipt"] = receipt
         return result
 
@@ -270,17 +296,10 @@ def create_app() -> Any:
     async def get_public_key():
         """Return the SLH-DSA public key for receipt verification."""
         return {
-            "algorithm": "SLH-DSA-SHAKE-128f",
-            "standard": "NIST FIPS 205",
-            "key_size_bytes": 32,
-            "note": (
-                "Production key stored in HSM. "
-                "Contact security@shadow313.dev for verification."
-            ),
-            "fingerprint": (
-                "313-PK-"
-                + hashlib.sha3_256(b"shadow313-nexus-pubkey").hexdigest()[:16].upper()
-            ),
+            "available": False,
+            "public_key": None,
+            "algorithm": "UNSIGNED-SHA3-512-DEMO",
+            "note": "This demo audit service does not have a signing key or HSM connection.",
         }
 
     @app.get("/api/health")
@@ -302,6 +321,7 @@ def create_app() -> Any:
 if __name__ == "__main__":
     try:
         import uvicorn
+
         app = create_app()
         uvicorn.run(app, host="127.0.0.1", port=8000)
     except ImportError:
