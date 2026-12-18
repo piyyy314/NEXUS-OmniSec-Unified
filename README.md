@@ -15,7 +15,7 @@
 1. **Aegis Sentinel Security Dashboard** — Live active defense SOC monitoring, heuristic AST analysis, and security posture auditing.
 2. **Ghost-Watch C2 Workstation** — Apex-tier operations interface, Advanced Canary Trap Ecosystem (ACTS), and dynamic countermeasure orchestrator.
 3. **SatExpert Tactical SatCom Intelligence (TSI v6)** — 79 military-grade VSAT/SIGINT modules, AI Sentinel control, drone swarm kinematics, orbital strikers, and spectrum warfare.
-4. **Shadow313 NEXUS Engine** — 29 automated threat detectors, behavioral baseline drift monitoring (`SentinelBaseline` v6.0.0), and STIX/TAXII threat intelligence.
+4. **Shadow313 NEXUS Engine** — threat detection (ATT&CK coverage computed from the 50-technique COVERAGE_MAP: 40/50 detected or blocked), behavioral baseline drift monitoring (`SentinelBaseline` v6.0.0), and STIX/TAXII threat intelligence.
 5. **Project AEON & The SecureDev Arsenal** — Omni-dimensional quantum cyber core featuring the **3-1-3 Protocol Binding** (`ML-KEM-768` + `ML-DSA-65` + `QE-BIM`), Chrono-Entangled Quantum Sentinel (CEQS), Non-Hermitian ML sensing, and the OS-level Process Sentinel daemon.
 
 ---
@@ -34,7 +34,7 @@ NEXUS-OmniSec-Unified/
 │   │   ├── modules/
 │   │   │   ├── aegis/          # Aegis SOC Dashboard
 │   │   │   ├── ghostwatch/     # Ghost-Watch C2 Terminal
-│   │   │   ├── nexus/          # Shadow313 Engine & 29 Detectors Grid
+│   │   │   ├── nexus/          # Shadow313 Engine & detection grid
 │   │   │   └── modellab/       # Multi-Model AI Latency & Cost Simulator
 │   │   ├── services/           # PQC Engine, Satellite Propagator, Forensic Engine, Gemini API
 │   │   └── App.tsx             # Master Coordinator Shell

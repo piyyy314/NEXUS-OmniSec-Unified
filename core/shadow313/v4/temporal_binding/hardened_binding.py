@@ -317,7 +317,9 @@ class HardenedKeyInfrastructure:
             "rate_per_minute":   len(self._sign_timestamps),
             "alert_count":       len(self._alerts),
             "security_level":    5,
-            "parameter_set":     "SLH-DSA-SHAKE-256s (Level 5)",
+            "parameter_set":     "HMAC-SHA3-256 proxy (simulated SLH-DSA-SHAKE-256s Level 5)",
+            "simulated":         True,
+            "real_pqc_signing":  False,
             "rowhammer_hardened":True,
             "hedged_mode":       True,
         }
@@ -401,7 +403,7 @@ class MLDSATrustRegistry:
             return {
                 "trusted": False,
                 "reason":  "Registry integrity check failed — possible tampering",
-                "hndl_protected": True,
+                "hndl_protected": False,
             }
         expected = self._registry.get(plugin_name)
         if not expected:
@@ -415,7 +417,7 @@ class MLDSATrustRegistry:
         return {
             "trusted":        True,
             "plugin":         plugin_name,
-            "hndl_protected": True,
+            "hndl_protected": False,
             "signature_algo": "ML-DSA-65 (FIPS 204) — quantum-resistant",
         }
 
@@ -423,7 +425,7 @@ class MLDSATrustRegistry:
         return {
             "registry_size":      len(self._registry),
             "signature_algo":     "ML-DSA-65 (FIPS 204) — quantum-resistant",
-            "hndl_protected":     True,
+            "hndl_protected":     False,
             "integrity_ok":       self.verify_registry_integrity(),
             "signed_at":          self._registry_signed_at,
             "public_key_prefix":  self._ml_dsa_public[:16] + "...",
@@ -516,8 +518,8 @@ class HardenedReceipt:
     created_at:          str = field(default_factory=_now_iso)
     security_level:      int = 5   # SLH-DSA Level 5 minimum
     rowhammer_hardened:  bool = True
-    hndl_protected:      bool = True
-    parameter_set:       str = "SLH-DSA-SHAKE-256s (Level 5, 128-bit quantum)"
+    hndl_protected:      bool = False
+    parameter_set:       str = "HMAC-SHA3-256 proxy (simulated SLH-DSA-SHAKE-256s Level 5)"
     cid_algorithm:       str = "sha3-256 (quantum-resistant CIDv1)"
 
     def to_dict(self) -> dict:
@@ -618,7 +620,7 @@ class HardenedReceiptCreator:
             "l2c_fingerprint":    False,
             "l3_ipfs":            False,
             "rowhammer_hardened": True,
-            "hndl_protected":     True,
+            "hndl_protected":     False,
             "failures":           [],
         }
 
@@ -700,9 +702,9 @@ class HardenedReceiptCreator:
             },
             "threat_model": {
                 "slashdsa_rowhammer": "MITIGATED (SK.seed integrity + mlock + hedged mode)",
-                "hndl_l2a":          "MITIGATED (Level 5 = 128-bit quantum security)",
+                "hndl_l2a":          "NOT MITIGATED (simulated SLH-DSA; HMAC proxy signing)",
                 "hndl_l3":           "MITIGATED (SHA3-256 CIDs)",
-                "hndl_l4":           "MITIGATED (ML-DSA-65 trust registry)",
+                "hndl_l4":           "NOT MITIGATED in this copy (HMAC proxy trust registry; real ML-DSA-65 is in Shadow313-Nexus, DW-1 port pending)",
                 "remaining_gap":     "Key theft with no HSM audit trail (universal gap)",
             },
         }
