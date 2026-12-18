@@ -45,19 +45,27 @@ tr:last-child td{border-bottom:none;}
 code{font-family:'JetBrains Mono',monospace;background:rgba(34,197,94,0.08);color:var(--green);padding:2px 6px;border-radius:4px;font-size:12px;}
 @media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;}}
 </style>
+<link rel="stylesheet" href="/assets/site-nav.css">
+<link rel="stylesheet" href="/assets/site-theme.css">
 </head>
-<body>
-<div class="dl-banner">
-  <span class="dl-banner-text">⬡ Shadow313 NEXUS · privacy.html · Self-contained page</span>
-  <button class="dl-btn" onclick="downloadPage()">⬇ Download This Page</button>
-</div>
-<nav class="nav">
-  <div class="nav-hex">S3</div>
-  <div class="nav-brand">SHADOW313 <span>NEXUS</span></div>
-  <a class="nav-cta" href="/pricing">View Pricing</a>
+<body class="site-page">
+<!-- Shared navigation: edit assets/site-nav.html.template, then run scripts/render-site-nav.py. -->
+<nav id="site-nav" aria-label="Primary navigation">
+  <a class="site-brand" href="/"><span class="site-symbol" aria-hidden="true">⬡</span> SHADOW<span class="site-number">313</span></a>
+  <div class="site-links">
+    <a href="/platform">Platform</a>
+    <a href="/dashboards">Dashboards</a>
+    <a href="/tools">Tools</a>
+    <a href="/docs/">Docs</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/contact">Contact</a>
+    <a href="https://github.com/piyyy314/Shadow313-Nexus/actions/workflows/shadow313-ci.yml" target="_blank" rel="noopener noreferrer">Live CI</a>
+    <a class="site-github" href="https://github.com/piyyy314/Shadow313-Nexus" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
 </nav>
-<div class="hero">
-  <div class="hero-badge">⬡ PIPEDA Compliant · Zero PII · Ottawa, ON</div>
+
+<div role="note" style="margin:16px 24px;padding:14px 18px;background:#251b0b;border:1px solid #a16207;border-radius:8px;color:#fde68a;font-size:12px">This is project privacy information, not a legal opinion or independent privacy audit. Do not interpret it as a guarantee that no personal information is processed or as a PIPEDA compliance certification. Actual data handling depends on deployment, enabled integrations, logs, and third-party providers.</div><div class="hero">
+  <div class="hero-badge">Privacy information · Ottawa, ON</div>
   <h1>Privacy <span>Policy</span></h1>
   <p>Shadow313 NEXUS is designed from the ground up to be local-first and privacy-preserving. We collect zero PII from CLI users.</p>
 </div>
@@ -135,7 +143,8 @@ code{font-family:'JetBrains Mono',monospace;background:rgba(34,197,94,0.08);colo
 </div>
 
 </div>
-<div class="footer">Shadow313 NEXUS · Ottawa, ON, Canada · pitty313@proton.me · MIT License · PIPEDA Compliant</div>
+<div class="footer">Shadow313 NEXUS · Ottawa, ON, Canada · pitty313@proton.me · MIT License · no compliance certification claimed</div>
 <script>function downloadPage(){const h=document.documentElement.outerHTML;const b=new Blob([h],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=location.pathname.split('/').pop()||'page.html';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);}</script>
 </body>
 </html>
+
