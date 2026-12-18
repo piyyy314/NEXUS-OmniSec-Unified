@@ -11,6 +11,13 @@ BANNED = [
     "51.4", "136/265", "2084", "278+", "29 active detectors",
     "29 detectors", "100+ techniques", "$299", "LIVE DATA",
     "post-quantum secured", "zero data exfiltration",
+    # Docs honesty sync 2026-12-18 (Shadow313-Nexus #263): unqualified
+    # FedRAMP/PQC/compliance claims withdrawn from SSP/FedRAMP/SOC 2/
+    # CMMC/blog docs must not return.
+    "exceeds High", "FedRAMP Moderate Ready",
+    "FIPS 203/204/205 fully deployed", "3PAO-verifiable",
+    "2,071", "closes this gap permanently",
+    "already exceeds FedRAMP",
 ]
 
 
@@ -38,3 +45,18 @@ def test_coverage_endpoint_is_computed():
     server = (ROOT / "core" / "shadow313" / "api" / "server.py").read_text(
         encoding="utf-8", errors="ignore")
     assert "coverage_summary()" in server
+
+
+def test_compliance_docs_carry_ir8547_honesty_sync():
+    # Shadow313-Nexus #263, adapted to the docs OmniSec carries
+    # (no blog/ or local_bundle/ in this repo).
+    for relative in ("docs/S313-SSP-2026-001.md",
+                     "docs/FEDRAMP_HIGH_ROADMAP.md",
+                     "docs/S313-GAP-ANALYSIS-2026-001.md",
+                     "docs/cmmc_wave1/CA-Readiness-S313.md",
+                     "docs/S313-SOC2-Type2-Readiness-Plan-2026.md",
+                     "docs/S313-SSP-Dashboard.html",
+                     "docs/compliance.html"):
+        text = (ROOT / relative).read_text(encoding="utf-8", errors="ignore")
+        for needle in ("IR 8547", "2035", "DW-2"):
+            assert needle in text, f"{relative}: missing {needle}"
