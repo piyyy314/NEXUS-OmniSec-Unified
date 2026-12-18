@@ -125,13 +125,18 @@ def create_app(api_key: str | None = None, events_db_path: str | None = None) ->
     if not HAS_FASTAPI:
         raise ImportError("fastapi and uvicorn are required: pip install fastapi uvicorn")
 
+    # Docs/OpenAPI are disabled unless the explicit insecure-local-dev
+    # opt-in is set (fail-closed auth sync from Shadow313-Nexus #260).
+    from shadow313.api.access import insecure_local_dev_enabled
+
+    _docs_enabled = insecure_local_dev_enabled()
     app = FastAPI(
         title="Shadow313 NEXUS API",
         description="Local-First AI-Powered Security Intelligence — REST Interface",
         version=__version__,
-        docs_url="/api/docs",
-        redoc_url="/api/redoc",
-        openapi_url="/api/openapi.json",
+        docs_url="/api/docs" if _docs_enabled else None,
+        redoc_url="/api/redoc" if _docs_enabled else None,
+        openapi_url="/api/openapi.json" if _docs_enabled else None,
     )
 
     # CORS — allow Open WebUI and local dashboard
@@ -153,6 +158,23 @@ def create_app(api_key: str | None = None, events_db_path: str | None = None) ->
     configured_api_key = api_key or os.environ.get("SHADOW313_API_KEY")
     if not configured_api_key:
         raise RuntimeError("SHADOW313_API_KEY must be configured before starting the API")
+    # Fail closed: unset/unknown SHADOW313_ENV is production-like. Only an
+    # explicit SHADOW313_ENV=development relaxes key-strength validation;
+    # unauthenticated access is never granted by this server (stricter
+    # than Shadow313-Nexus, which also requires the separate
+    # SHADOW313_ALLOW_INSECURE_LOCAL_DEV opt-in — see api/access.py).
+    if os.environ.get("SHADOW313_ENV", "production").strip().lower() != "development":
+        placeholder_keys = {
+            "replace-with-a-random-api-key",
+            "change-me",
+            "your-api-key",
+        }
+        if configured_api_key.strip().lower() in placeholder_keys or len(configured_api_key) < 32:
+            raise RuntimeError(
+                "SHADOW313_API_KEY must be a non-placeholder value "
+                "of at least 32 characters in production "
+                "(unset SHADOW313_ENV counts as production)"
+            )
 
     # Receipts remain process-local; security events are durable across restarts.
     _receipts: dict[str, dict] = {}
@@ -438,7 +460,7 @@ def main():
     print(f"Shadow313 NEXUS API v{__version__}")
     logger.debug(f"  Listening: http://{args.host}:{args.port}")
     logger.debug(f"  Docs:      http://{args.host}:{args.port}/api/docs")
-    logger.debug(f"  Auth:      {'API key required' if api_key else 'No auth (dev mode)'}")
+    logger.debug("  Auth:      API key required (fail closed)")
 
     uvicorn.run(
         app,

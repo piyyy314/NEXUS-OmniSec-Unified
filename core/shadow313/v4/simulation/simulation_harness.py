@@ -440,9 +440,10 @@ class LedgerPartitionSimulation:
         from shadow313.v4.ledger.ledger_engine import LedgerSyncEngine
 
         engine = LedgerSyncEngine(
-            node_id    = "sim-node-1",
-            peer_nodes = ["sim-node-2", "sim-node-3"],
-            ledger_dir = "/tmp/shadow313_sim_ledger",
+            node_id="sim-node-1",
+            peer_nodes=["sim-node-2", "sim-node-3"],
+            ledger_dir=tempfile.mkdtemp(prefix="shadow313_sim_ledger_"),
+            signing_mode="hmac",  # simulation: no ML-DSA key custody
         )
 
         # Phase 1: Normal operation
