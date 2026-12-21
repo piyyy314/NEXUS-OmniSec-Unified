@@ -13,7 +13,7 @@ python-dotenv>=1.0.0
 
 # Cryptography & Post-Quantum Security
 cryptography>=50.0.2
-pycryptodome>=4.5.0
+pycryptodome>=4.8.0
 pqcrypto==1.0.0
 keyring>=24.0  # DW-1 ML-DSA-65 key custody (Shadow313-Nexus #259)
 pyjwt>=2.15.1
