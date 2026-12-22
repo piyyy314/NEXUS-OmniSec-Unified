@@ -1,10 +1,15 @@
-# 🛡️ NEXUS OmniSec Unified
+# ⌬ NEXUS OMNISEC // UNIFIED SECURITY WORKSPACE
 
-[![Status](https://img.shields.io/badge/Status-Operational-10b981?style=for-the-badge&logo=shield)](https://github.com/piyyy314/NEXUS-OmniSec-Unified)
-[![Post-Quantum Cryptography](https://img.shields.io/badge/PQC-FIPS%20203%20%7C%20204%20%7C%20205-blue?style=for-the-badge&logo=quantum)](https://github.com/piyyy314/NEXUS-OmniSec-Unified)
-[![React](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite-61dafb?style=for-the-badge&logo=react)](https://github.com/piyyy314/NEXUS-OmniSec-Unified)
-[![Python](https://img.shields.io/badge/Core-Python%203.12%20%2B%20Qiskit-3776ab?style=for-the-badge&logo=python)](https://github.com/piyyy314/NEXUS-OmniSec-Unified)
-[![License](https://img.shields.io/badge/Security-Classified%20%2F%20Private-red?style=for-the-badge)](https://github.com/piyyy314/NEXUS-OmniSec-Unified)
+**DEFENSIVE ENGINEERING · PQC RESEARCH · AI-ASSISTED ANALYSIS**
+
+[![React 19](https://img.shields.io/badge/React-19-61dafb.svg?style=for-the-badge&logo=react)](https://react.dev/)
+[![Vite 8](https://img.shields.io/badge/Vite-8-646cff.svg?style=for-the-badge&logo=vite)](https://vite.dev/)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776ab.svg?style=for-the-badge&logo=python)](https://www.python.org/)
+
+*A full-stack security-engineering workspace combining a browser client, Python services, deployment configuration, and research-oriented security modules.*
+
+**Deployment boundary:** this repository is public and currently has GitHub Pages disabled. GitHub Pages cannot host the API, workers, or persistent services. The repository currently has no root license file; no license or operational-readiness badge is asserted.
+
 
 ---
 
