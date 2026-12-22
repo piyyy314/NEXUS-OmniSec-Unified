@@ -6,7 +6,27 @@ blocked (80%), 49/50 detected or monitored (98%).
 """
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+def _resolve_layout():
+    """Support both layouts this suite runs in.
+
+    Repository checkout: <root>/core/tests/... with docs at <root>/docs and
+    the package under <root>/core/shadow313.
+    Container image (deploy/Dockerfile copies core/ to /app): /app/tests/...
+    with docs at /app/docs and the package under /app/shadow313.
+    The previous parents[2] assumption resolved to "/" in the image, so the
+    coverage and compliance tests failed on missing paths even though the
+    code and docs were correct.
+    """
+    here = Path(__file__).resolve()
+    for candidate in here.parents:
+        if (candidate / "core" / "shadow313" / "api" / "server.py").exists():
+            return candidate, candidate / "core"
+        if (candidate / "shadow313" / "api" / "server.py").exists():
+            return candidate, candidate
+    return here.parents[2], here.parents[1]
+
+
+ROOT, CORE = _resolve_layout()
 BANNED = [
     "51.4", "136/265", "2084", "278+", "29 active detectors",
     "29 detectors", "100+ techniques", "$299", "LIVE DATA",
@@ -24,9 +44,9 @@ BANNED = [
 def _targets():
     yield from sorted((ROOT / "docs").glob("*.html"))
     yield from sorted((ROOT / "docs").glob("*.md"))
-    yield ROOT / "core" / "ollama" / "Modelfile"
+    yield CORE / "ollama" / "Modelfile"
     yield ROOT / "README.md"
-    yield ROOT / "core" / "shadow313" / "api" / "server.py"
+    yield CORE / "shadow313" / "api" / "server.py"
 
 
 def test_no_stale_claims():
@@ -42,7 +62,7 @@ def test_no_stale_claims():
 
 
 def test_coverage_endpoint_is_computed():
-    server = (ROOT / "core" / "shadow313" / "api" / "server.py").read_text(
+    server = (CORE / "shadow313" / "api" / "server.py").read_text(
         encoding="utf-8", errors="ignore")
     assert "coverage_summary()" in server
 
