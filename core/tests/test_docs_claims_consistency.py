@@ -18,9 +18,14 @@ def _resolve_layout():
     code and docs were correct.
     """
     here = Path(__file__).resolve()
+    # Two passes: in a repo checkout, <root>/core also contains
+    # shadow313/api/server.py, so the core/ layout must win over the
+    # bare-package layout or ROOT would wrongly resolve to <root>/core
+    # (where docs/ does not exist).
     for candidate in here.parents:
         if (candidate / "core" / "shadow313" / "api" / "server.py").exists():
             return candidate, candidate / "core"
+    for candidate in here.parents:
         if (candidate / "shadow313" / "api" / "server.py").exists():
             return candidate, candidate
     return here.parents[2], here.parents[1]
