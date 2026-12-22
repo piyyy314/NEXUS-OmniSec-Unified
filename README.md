@@ -1,5 +1,3 @@
-<div align="center">
-
 # ⌬ NEXUS OMNISEC // UNIFIED SECURITY WORKSPACE
 
 **DEFENSIVE ENGINEERING · PQC RESEARCH · AI-ASSISTED ANALYSIS**
@@ -12,7 +10,6 @@
 
 **Deployment boundary:** this repository is public and currently has GitHub Pages disabled. GitHub Pages cannot host the API, workers, or persistent services. The repository currently has no root license file; no license or operational-readiness badge is asserted.
 
-</div>
 
 ---
 
