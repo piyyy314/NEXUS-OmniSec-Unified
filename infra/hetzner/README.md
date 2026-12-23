@@ -1,91 +1,53 @@
-# Shadow313 NEXUS — Hetzner Infrastructure Plan
+# Shadow313 NEXUS — Future Backend Hosting Evaluation
 
-**Status: planned — server not yet purchased or provisioned.**
+**Status: deferred. No server has been purchased or provisioned, and no remote backend provider has been selected.**
 
-Hetzner is the selected destination for the future Shadow313 backend. Vercel
-continues to host the public static website; GitHub remains the source-control
-and CI system; Cloudflare manages DNS for `shadow313.com`.
+Cloudflare DNS and Pages serve the public static website. GitHub is the source-control and CI system. The Python FastAPI service, Ollama, Open WebUI, and local Nginx remain in the local Docker Compose environment. A public website deployment does not imply that the Python API is publicly hosted.
 
-This directory contains early provisioning automation. Review each script and
-its side effects before execution. Do not run a bootstrap script against a new
-production server until its package, firewall, SSH, database, persistence, and
-application assumptions have been checked against the final server plan.
+This directory contains historical provider-specific provisioning scripts and an evaluation plan. They are not an approved deployment procedure. Do not run them against a production account or server.
 
-## Intended responsibility
+## Potential future responsibility
 
-The Hetzner host is expected to run backend components that should not be served
-from the static website, such as the authenticated Python API and background
-services. The exact service set, database layout, resource size, backup design,
-and public API hostname remain to be finalized.
+A separately approved remote host could run the authenticated Python API, background workers, and persistent database. The provider, region, service layout, API hostname, network boundaries, backups, and restore design remain undecided.
+
+Hetzner may be evaluated as one candidate later, but it is not selected or approved. Do not create a server, transfer data, or point public DNS at it without a separate architecture decision and explicit authorization.
 
 ```text
 Visitors
   |
-Cloudflare DNS (.com) / Vercel DNS (.dev)
+Cloudflare DNS
   |
-Vercel — public static website
+Cloudflare Pages — allowlisted static website
   |
-  +---- HTTPS API requests (after backend is deployed)
-                 |
-              Hetzner
-              - Python API
-              - background workers (if enabled)
-              - database / persistent storage (after design review)
-              - monitoring and backups
+  +---- backend-dependent routes remain unavailable
+        until an authenticated remote API is approved
+
+Local operator environment
+  |
+Docker Compose — Python API, Ollama, Open WebUI, local Nginx
 ```
-
-## Before ordering
-
-1. Confirm API workload and expected concurrency.
-2. Estimate memory, CPU, storage IOPS, database size, and backup capacity.
-3. Choose a server region based on latency, data residency, and provider
-   availability; do not assume an old example region or price is current.
-4. Confirm the selected plan supports required private networking, backups,
-   snapshots, and firewall features.
-5. Add an SSH public key before server creation.
-6. Keep the Hetzner API token in a local environment variable or secret
-   manager; never commit it.
 
 ## Files in this directory
 
-| File | Current purpose |
+| File | Current status |
 |---|---|
-| `create_vps.sh` | Creates a Hetzner Cloud server through the API |
-| `bootstrap.sh` | Broad host bootstrap path; installs several services and must be reviewed before use |
-| `provision.sh` | SSH hardening and WireGuard-focused server provisioning |
-| `setup_wireguard_client.sh` | Configures a client tunnel on the operator workstation |
+| `create_vps.sh` | Historical candidate-provider automation; do not run |
+| `bootstrap.sh` | Broad host bootstrap; requires a fresh security review |
+| `provision.sh` | SSH/WireGuard-focused provisioning reference |
+| `setup_wireguard_client.sh` | Workstation tunnel setup reference |
 
-The scripts are not interchangeable. The WireGuard provisioner is not a
-complete application deployment. The broad bootstrap script must be audited
-for firewall openings, service exposure, secrets, persistence, and compatibility
-with the final application architecture.
+The scripts are not interchangeable. None is a validated production deployment. Review firewall changes, service exposure, secrets, persistence, and compatibility before any future use.
 
-## Provisioning safeguards
+## Acceptance gates before selecting a remote backend
 
-- Use SSH keys; disable password authentication only after verifying key access.
-- Keep a second administrative session open while changing SSH configuration.
-- Apply a default-deny firewall and open only ports required by the final design.
-- Do not expose PostgreSQL, Docker control sockets, or internal dashboards
-  publicly.
-- Store application secrets outside the repository.
-- Configure persistent database volumes and encrypted off-server backups.
-- Enable host and application monitoring before public traffic is enabled.
-- Test restore procedures; a snapshot alone is not a complete backup strategy.
-- Do not point `api.shadow313.com` at the host until TLS, authentication,
-  firewall rules, health checks, and monitoring are verified.
+- [ ] Provider and region selected against measured workload and data-residency needs.
+- [ ] Architecture decision approved, including trust boundaries and service ownership.
+- [ ] SSH and administrative access verified without lockout risk.
+- [ ] Default-deny firewall and private networking reviewed.
+- [ ] Database persistence, encryption, backups, and restoration tested.
+- [ ] Secrets injected at runtime and never committed.
+- [ ] API authentication, authorization, rate limits, and request-size limits verified.
+- [ ] TLS, health checks, monitoring, logs, and alerting verified.
+- [ ] Public DNS changed only after acceptance checks pass.
 
-## Production acceptance checklist
-
-- [ ] Server plan and region selected for the measured workload.
-- [ ] SSH public key installed and access verified.
-- [ ] OS patched and host firewall reviewed.
-- [ ] SSH hardening verified without locking out administrators.
-- [ ] Runtime and application deployment procedure documented.
-- [ ] Database persistence and backup restoration tested.
-- [ ] Secrets stored outside Git and rotated where necessary.
-- [ ] API authentication, rate limits, and request-size limits verified.
-- [ ] TLS and DNS configured only after the service is ready.
-- [ ] Monitoring, logs, alerting, and recovery procedure tested.
-- [ ] Vercel-to-Hetzner integration verified end to end.
-
-Until every required item is verified, the backend status remains **pending**.
+Until every required gate is verified, backend hosting remains **pending**.
