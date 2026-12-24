@@ -122,17 +122,6 @@ SECRET_REGISTRY: dict[str, dict] = {
         "required":    False,
         "env_var":     "HETZNER_API_TOKEN",
     },
-    "VERCEL_TOKEN": {
-        "class":       SecretClass.HIGH,
-        "description": "Vercel deployment token",
-        "min_length":  24,
-        "min_entropy": 4.0,
-        "rotation_h":  168,
-        "vault_path":  "secret/data/shadow313/vercel",
-        "vault_key":   "token",
-        "required":    False,
-        "env_var":     "VERCEL_TOKEN",
-    },
 
      # ── Medium secrets (30d policy target) ────────────────────────────
     "SHADOW313_SHODAN_KEY": {
@@ -599,7 +588,6 @@ VAULT_CONFIG = {
         "shadow313/api":         "Shadow313 API keys",
         "shadow313/ledger":      "Ledger service tokens",
         "shadow313/hetzner":     "Hetzner Cloud API tokens",
-        "shadow313/vercel":      "Vercel deployment tokens",
         "shadow313/threat-intel": "Threat intel API keys (Shodan, GreyNoise)",
         "shadow313/pqc":         "Post-quantum crypto keys (SLH-DSA private keys)",
     },
