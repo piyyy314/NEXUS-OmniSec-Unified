@@ -533,25 +533,6 @@ class SecretsValidator:
         """Generate a cryptographically secure secret."""
         return secrets.token_urlsafe(length)
 
-    def _get_from_vault(self, path: str, key: str) -> Optional[str]:
-        """Retrieve secret from HashiCorp Vault (stub — real impl uses hvac)."""
-        try:
-            import urllib.request, json
-            vault_token = os.environ.get("VAULT_TOKEN", "")
-            if not vault_token:
-                return None
-            req = urllib.request.Request(
-                f"{self.vault_url}/v1/{path}",
-                headers={
-                    "X-Vault-Token": vault_token,
-                    "User-Agent": "shadow313-nexus/4.0.0",
-                },
-            )
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                data = json.loads(resp.read())
-                return data.get("data", {}).get("data", {}).get(key)
-        except Exception:
-            return None
 
     @staticmethod
     def _shannon_entropy(s: str) -> float:
