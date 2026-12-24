@@ -104,8 +104,8 @@ body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--tex
 
 <!-- Connection Diagram -->
 <div class="conn-diagram">
-  <div><span class="node">Users</span> <span class="arrow">──HTTPS──▶</span> <span class="node">Vercel</span> <span class="label">(shadow313.dev)</span> <span class="arrow">◀──git push──</span> <span class="node">GitHub</span></div>
-  <div><span class="node">Vercel</span> <span class="arrow">──serves──▶</span> <span class="label">HTML/JS/CSS (configured routes)</span></div>
+  <div><span class="node">Users</span> <span class="arrow">──HTTPS──▶</span> <span class="node">Cloudflare Pages</span> <span class="label">(shadow313.com / shadow313.dev)</span> <span class="arrow">◀──git push──</span> <span class="node">GitHub</span></div>
+  <div><span class="node">Cloudflare Pages</span> <span class="arrow">──serves──▶</span> <span class="label">HTML/JS/CSS (configured routes)</span></div>
   <div><span class="node">Browser</span> <span class="arrow">──API calls──▶</span> <span class="node">Hetzner VPS</span> <span class="label">(:8000 Shadow313 API)</span></div>
   <div><span class="node">Hetzner VPS</span> <span class="arrow">──WireGuard──▶</span> <span class="node">Your Laptop</span> <span class="label">(encrypted tunnel)</span></div>
   <div><span class="node">Hetzner VPS</span> <span class="arrow">──runs──▶</span> <span class="label">Docker: API + Telegram Bot + PostgreSQL + Nginx</span></div>
@@ -383,43 +383,35 @@ git add SECURITY.md && git commit -m "docs: add SECURITY.md" && git push</div>
   </div>
 </div>
 
-<!-- PHASE 4: VERCEL -->
+<!-- PHASE 4: CLOUDFLARE PAGES -->
 <div class="phase">
   <div class="phase-header" style="background:rgba(34,197,94,0.08);border-bottom:1px solid rgba(34,197,94,0.2)" onclick="togglePhase(this)">
     <div class="phase-num" style="background:rgba(34,197,94,0.15);color:var(--green)">4</div>
-    <div class="phase-title" style="color:var(--green)">Vercel deployment — verify current state</div>
-    <div class="phase-meta">5 steps · ~15 min</div>
+    <div class="phase-title" style="color:var(--green)">Cloudflare Pages deployment — verify current state</div>
+    <div class="phase-meta">4 steps · verify after each release</div>
     <span style="color:var(--muted);font-size:18px">▼</span>
   </div>
   <div class="phase-body">
     <div class="step"><div class="step-check" onclick="toggleStep(this)"></div><div class="step-content">
-      <div class="step-title">Verify deployment in the target environment <span class="badge-today">PLANNED</span></div>
-      <div class="step-desc">After GitHub push, Vercel auto-deploys in ~30 seconds</div>
-      <div class="step-cmd">Start-Process "https://shadow313.dev"
-Start-Process "https://shadow313.dev/pricing"
-Start-Process "https://shadow313.dev/313-bind-verification-portal"</div>
+      <div class="step-title">Verify Cloudflare Pages deployment</div>
+      <div class="step-desc">Confirm the latest GitHub commit has successful build and deploy stages. A queued preview is not a successful deployment.</div>
+      <div class="step-cmd">Start-Process "https://shadow313.com"
+Start-Process "https://shadow313.dev"
+Start-Process "https://www.shadow313.com"
+Start-Process "https://www.shadow313.dev"</div>
     </div></div>
     <div class="step"><div class="step-check" onclick="toggleStep(this)"></div><div class="step-content">
-      <div class="step-title">Implement and verify public frontend API-base configuration <span class="badge-week">PREREQUISITE</span></div>
-      <div class="step-desc">The SentinelOS browser client currently reads window.SHADOW313_API_BASE and otherwise uses /api. Vercel environment variables are not automatically exposed to this static browser code, and the current static adapter does not proxy to a separately hosted Python API. Implement a reviewed public runtime/build-time configuration path before connecting a backend. Never put backend API keys or private credentials in browser configuration.</div>
-      <div class="step-cmd"># Current browser-side setting (public URL only):
-window.SHADOW313_API_BASE = "https://api.shadow313.dev/api";
-# This assignment must be delivered by an implemented, reviewed public config asset.
-# Keep API keys and service credentials server-side.</div>
+      <div class="step-title">Verify all custom domains and HTTPS</div>
+      <div class="step-desc">Confirm apex and www domains are active on the Cloudflare Pages project and redirects/canonical behavior are intentional.</div>
     </div></div>
     <div class="step"><div class="step-check" onclick="toggleStep(this)"></div><div class="step-content">
-      <div class="step-title">Add custom domain shadow313.com <span class="badge-today">PLANNED</span></div>
-      <div class="step-desc">Vercel → Project → Settings → Domains → Add shadow313.com → follow DNS instructions</div>
+      <div class="step-title">Validate public routes and static-file boundaries</div>
+      <div class="step-desc">Check allowlisted routes, 404 behavior, response headers, and that repository source, secrets, and private files are not published.</div>
+      <div class="step-cmd">node scripts/build-public-site.cjs --cloudflare-pages</div>
     </div></div>
     <div class="step"><div class="step-check" onclick="toggleStep(this)"></div><div class="step-content">
-      <div class="step-title">Validate configured public routes <span class="badge-today">PLANNED</span></div>
-      <div class="step-cmd">cd "$env:USERPROFILE\Shadow313-Nexus"
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\scripts\shadow313-html-auditor.ps1</div>
-    </div></div>
-    <div class="step"><div class="step-check" onclick="toggleStep(this)"></div><div class="step-content">
-      <div class="step-title">Enable Vercel Analytics <span class="badge-today">PLANNED</span></div>
-      <div class="step-desc">Review current plan availability, pricing, privacy, and consent settings; verify analytics after deployment</div>
+      <div class="step-title">Keep the Python API boundary explicit</div>
+      <div class="step-desc">The public site is static. The Pages Function must fail closed until a separately hosted backend and server-side credentials are configured. Never place backend keys in browser code.</div>
     </div></div>
   </div>
 </div>
