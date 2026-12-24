@@ -12,7 +12,7 @@ are already owned and connected.
 | Public website | Cloudflare Pages | Static-site build, previews, production hosting | In use |
 | `shadow313.com` DNS | Cloudflare | DNS zone and records | In use |
 | `shadow313.dev` DNS | Cloudflare | Authoritative DNS and records | In use |
-| Backend | Hetzner | Planned API and service host | Pending purchase and provisioning |
+| Backend | Not selected | No hosted Python API; local services only | Not deployed |
 
 Render, Netlify, and Railway are intentionally excluded. Do not create
 additional hosting projects for these providers.
@@ -65,28 +65,23 @@ A successful quality-check job with a skipped deployment job is not a
 production deployment. Snyk or another external quota error must be reported
 as externally blocked, not represented as a successful security scan.
 
-## 4. Backend deployment — Hetzner (planned)
+## 4. Backend hosting — not selected
 
-The backend has not yet been deployed as a hosted service. The Hetzner server
-will be purchased and configured separately from the Cloudflare Pages static frontend.
+No remote backend provider or VPS is currently approved. Do not purchase or
+provision a server as part of this guide. The Python API, database, Ollama, and
+background workers remain local development services; they are not reachable
+from the public website.
 
-Before creating a public API DNS record:
+The Cloudflare Pages Function remains fail-closed until a separately approved
+backend is deployed. A future hosting decision must document the service
+boundary, data residency, cost, identity and API authentication, network
+isolation, secrets, persistent storage, backups, monitoring, and disaster
+recovery. Production acceptance must verify TLS, health checks, rate limits,
+request/response bounds, logs, and a successful restore before any public API
+hostname or Pages Function secret is configured.
 
-1. Choose server resources based on measured API, database, worker, and storage
-   requirements rather than relying on an old example size or price.
-2. Add an SSH public key and restrict administrative access.
-3. Apply OS updates, firewall policy, SSH hardening, and automatic security
-   updates.
-4. Decide whether PostgreSQL and application services run in Docker or as
-   managed host services; define persistent volumes and backup retention.
-5. Configure secrets outside Git and restrict service-to-service access.
-6. Deploy the API and workers, then verify health, logs, TLS, and restart behavior.
-7. Test database backup restoration and server recovery.
-8. Configure the Cloudflare Pages Function to use a verified backend URL and server-side API credentials only after a separate hosting decision.
-9. Add the API hostname to Cloudflare only after the backend is hardened and
-   listening on the intended interface.
-
-The `infra/hetzner/` directory is archived planning material and is not an approved provisioning target.
+The `infra/hetzner/` directory is archived planning material, not an approved
+provisioning target.
 
 ## 5. Release verification
 
@@ -105,7 +100,6 @@ Useful links:
 - [GitHub repository](https://github.com/piyyy314/Shadow313-Nexus)
 - [GitHub Actions](https://github.com/piyyy314/Shadow313-Nexus/actions)
 - [Cloudflare dashboard](https://dash.cloudflare.com/)
-- [Hetzner Cloud Console](https://console.hetzner.cloud/)
 
 ## 6. Explicit non-goals
 
@@ -113,4 +107,4 @@ Useful links:
 - No Render service.
 - No Railway backend.
 - No second static hosting platform.
-- No claim that the Hetzner API is online before provisioning and verification.
+- No VPS purchase or remote backend provisioning until a separate architecture decision is approved.
