@@ -124,7 +124,10 @@ class TestMobileAPI:
     def test_timing_safe_compare_used(self):
         """Verify hmac.compare_digest is used for token comparison (timing-safe)."""
         import inspect
-        from shadow313.v4.mobile_api import mobile_api as m
+        # Token comparison lives in shadow313.api.access.authorize(), which
+        # mobile_api.verify_token delegates to; inspect that module (same
+        # correction as Shadow313-Nexus).
+        from shadow313.api import access as m
         src = inspect.getsource(m)
         assert "compare_digest" in src, "Must use hmac.compare_digest for timing-safe token comparison"
 

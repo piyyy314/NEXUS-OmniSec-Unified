@@ -19,6 +19,11 @@ COPY core/ /app/
 COPY .github/workflows/deploy.yml /app/.github/workflows/deploy.yml
 COPY deploy/Dockerfile /app/deploy/Dockerfile
 COPY .gitattributes /app/.gitattributes
+# Docs-consistency tests run inside this image (deploy.yml) and read the
+# compliance docs + README at repo-relative paths; copy only those files.
+COPY README.md /app/README.md
+COPY docs/S313-SSP-2026-001.md docs/FEDRAMP_HIGH_ROADMAP.md docs/S313-GAP-ANALYSIS-2026-001.md docs/S313-SOC2-Type2-Readiness-Plan-2026.md docs/S313-SSP-Dashboard.html docs/compliance.html /app/docs/
+COPY docs/cmmc_wave1/CA-Readiness-S313.md /app/docs/cmmc_wave1/
 RUN pip install --no-cache-dir --upgrade pip wheel \
     && pip install --no-cache-dir --prefix=/install -r /app/requirements.txt \
     && pip install --no-cache-dir --prefix=/install --ignore-installed 'packaging>=24.2'
