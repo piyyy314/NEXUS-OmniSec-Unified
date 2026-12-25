@@ -1,7 +1,9 @@
 # Incident Response Plan
+
+> **INTERNAL ONLY — operational readiness document.** This is a project incident-response plan and exercise record, not evidence of a completed CMMC/FedRAMP assessment or authorization. Reviewed for current hosting and test references on 2026-12-25.
 **Document ID:** S313-IR-PLAN-2026-001  
-**Version:** 1.0 | **Date:** 2026-08-31  
-**Owner:** mohamad | **System:** Shadow313 / VANGUARD-313  
+**Version:** 1.1 | **Original date:** 2026-08-31 | **Reviewed:** 2026-12-25  
+**Owner:** Shadow313 NEXUS project operator | **System:** Shadow313 NEXUS  
 **Satisfies:** NIST SP 800-53 IR-1, IR-2, IR-4, IR-5, IR-6, IR-8 | CMMC IR.2.092, IR.2.093, IR.2.097
 
 ---
@@ -10,7 +12,7 @@
 
 This Incident Response Plan defines procedures for detecting, containing, eradicating, and recovering from security incidents affecting Shadow313 / VANGUARD-313 systems. It satisfies IR-8 (Incident Response Plan) and complements the existing Ghost-Watch CADL active defense system (IR-4/IR-5/IR-6 already implemented).
 
-**Scope:** All components within the S313 authorization boundary — shadow313.dev, shadow313.com, local CLI, Azure AD B2C, Azure Key Vault, and local Docker deployments.
+**Scope:** All components within the defined Shadow313 NEXUS project boundary — the public static site on Cloudflare Pages, local CLI, local Docker deployments, and Azure identity/key-vault services only where explicitly configured. The Python FastAPI backend is not hosted or connected in production.
 
 ---
 
@@ -18,11 +20,11 @@ This Incident Response Plan defines procedures for detecting, containing, eradic
 
 | Role | Individual | Contact | Backup |
 |------|-----------|---------|--------|
-| Incident Commander | mohamad | pitty313@proton.me | N/A (sole operator) |
-| Technical Lead | mohamad | pitty313@proton.me | N/A |
-| Communications Lead | mohamad | pitty313@proton.me | N/A |
+| Incident Commander | Primary project operator | pitty313@proton.me | Designated backup pending |
+| Technical Lead | Primary project operator | pitty313@proton.me | Designated backup pending |
+| Communications Lead | Primary project operator | pitty313@proton.me | Designated backup pending |
 
-*Note: As a sole-operator system, all IR roles are fulfilled by mohamad. For FedRAMP authorization, a designated backup contact should be identified prior to 3PAO assessment.*
+*Note: The current operating model is single-operator. Identify and verify a backup contact before relying on this plan for a formal assessment or authorization.*
 
 ---
 
@@ -41,13 +43,13 @@ This Incident Response Plan defines procedures for detecting, containing, eradic
 
 | Source | Tool | Alert Channel |
 |--------|------|--------------|
-| Threat detection | NEXUS Engine (42 ATT&CK chains, 100% detection) | Console + session audit |
+| Threat detection | NEXUS Engine (historical 42-threat controlled-corpus result reported 100% detection at threshold 0.60; corpus not retained; not a live detection rate) | Console + session audit |
 | Active deception | Ghost-Watch CADL (5-tier escalation) | Telegram notification |
 | Supply chain | Plugin signer (ML-DSA-65 verification) | Console alert |
 | Kernel-level | eBPF syscall tracing (zero_evasion_countermeasure) | AEGIS alert |
 | VSAT/RF | Ground segment sweep (SNR, clock skew) | AEGIS dashboard |
 | Audit chain | 313-BIND receipt verification | Ledger chain break alert |
-| Vulnerability | Snyk + Bandit + posture scanner | CI/CD pipeline |
+| Vulnerability | Bandit + dependency audit + Gitleaks + Trivy + Checkov + posture scanner | CI/CD pipeline |
 
 ---
 
@@ -100,20 +102,20 @@ ERADICATION CHECKLIST:
 □ Remove malicious artifacts (malware, backdoors, unauthorized accounts)
 □ Patch or mitigate exploited vulnerability
 □ Rotate ALL cryptographic keys if key compromise suspected:
-  - SLH-DSA signing key (temporal_binding.py)
+  - ML-DSA-65 signing key (DW-1); SLH-DSA remains simulated and is not a production signing path
   - ML-DSA-65 proxy key (hardened_binding.py)
   - Argon2id session key (crypto_store.py)
   - Azure Key Vault secrets
 □ Verify 313-BIND chain integrity after eradication
 □ Run full posture scan: python scripts/shadow313_posture_scanner.py
-□ Run full test suite: python -m pytest (must be 2071/2071 passing)
+□ Run the current test suite and record the commit SHA, GitHub Actions run ID, passed/skipped/failed counts, and warnings. Do not hardcode a historical test count.
 ```
 
 ### Phase 5: Recovery
 ```
 RECOVERY CHECKLIST:
 □ Restore from verified backup (SHA3-256 hash verified)
-□ Verify system integrity: all tests passing, posture GREEN
+□ Verify system integrity using the current CI run, dependency/security scans, and a documented posture report; do not infer GREEN from a stale score.
 □ Re-enable services in controlled sequence
 □ Monitor for 72 hours post-recovery for recurrence
 □ Verify 313-BIND audit chain continuity
@@ -205,16 +207,16 @@ EVIDENCE:
 
 | Exercise Date | Scenario | Participants | Duration | Findings | Next Exercise |
 |--------------|----------|-------------|----------|---------|--------------|
-| 2026-08-31 | CRQC key theft simulation (see docs/crqc001_exploit_simulation.md) | mohamad | 2 hours | IR Plan gaps identified and addressed in this document | 2027-Q4 |
+| 2026-08-31 | CRQC key-theft tabletop simulation (see docs/crqc001_exploit_simulation.md) | Project operator | 2 hours | Historical exercise; findings require current revalidation | 2027-Q4 |
 
-*Note: The CRQC-001 exploit simulation document (docs/crqc001_exploit_simulation.md) serves as the tabletop exercise record for 2026. It documents a complete attack chain simulation with detection and response analysis.*
+*Note: The CRQC-001 exploit simulation document (docs/crqc001_exploit_simulation.md) serves as the tabletop exercise record for 2026. It records a controlled tabletop scenario; it is not a real incident or proof of production detection coverage.*
 
 ---
 
 ## 9. Document Control
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.0 | 2026-08-31 | mohamad | Initial IR Plan |
+| 1.1 | 2026-12-25 | Shadow313 NEXUS project operator | Updated hosting, test-evidence, and PQC status; removed stale fixed test count |\n| 1.0 | 2026-08-31 | Project operator | Initial IR Plan |
 
 **Next Review:** 2027-08-31 (annual)  
 **Next Tabletop Exercise:** Q4 2027
