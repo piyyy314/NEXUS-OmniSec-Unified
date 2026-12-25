@@ -8,66 +8,31 @@
 
 *A full-stack security-engineering workspace combining a browser client, Python services, deployment configuration, and research-oriented security modules.*
 
-**Deployment boundary:** this repository is public and currently has GitHub Pages disabled. GitHub Pages cannot host the API, workers, or persistent services. The repository currently has no root license file; no license or operational-readiness badge is asserted.
+**Deployment boundary:** GitHub Pages is disabled for this repository and cannot host the API, workers, or persistent services; those require a separately secured backend. No operational-readiness, certification, or compliance badge is asserted. See [`LICENSE`](LICENSE) for the license terms.
 
 
 ---
 
 ## 🛰️ Executive Overview
 
-**NEXUS OmniSec Unified** is the unified convergence of five tactical cyber-warfare, SIGINT intelligence, and post-quantum defense platforms:
+**NEXUS OmniSec Unified** is a research and defensive-engineering workspace bringing together five related security modules:
 
-1. **Aegis Sentinel Security Dashboard** — Live active defense SOC monitoring, heuristic AST analysis, and security posture auditing.
-2. **Ghost-Watch C2 Workstation** — Apex-tier operations interface, Advanced Canary Trap Ecosystem (ACTS), and dynamic countermeasure orchestrator.
-3. **SatExpert Tactical SatCom Intelligence (TSI v6)** — 79 military-grade VSAT/SIGINT modules, AI Sentinel control, drone swarm kinematics, orbital strikers, and spectrum warfare.
+1. **Aegis Sentinel Security Dashboard** — SOC-style monitoring views, heuristic AST analysis, and security posture auditing.
+2. **Ghost-Watch Workstation** — operations interface and canary-trap experiments.
+3. **SatExpert SatCom Intelligence (TSI)** — VSAT/SIGINT research modules and satellite-operations visualizations; many panels use simulated or sample data.
 4. **Shadow313 NEXUS Engine** — threat detection (ATT&CK coverage computed from the 50-technique COVERAGE_MAP: 40/50 detected or blocked), behavioral baseline drift monitoring (`SentinelBaseline` v6.0.0), and STIX/TAXII threat intelligence.
-5. **Project AEON & The SecureDev Arsenal** — Omni-dimensional quantum cyber core featuring the **3-1-3 Protocol Binding** (`ML-KEM-768` + `ML-DSA-65` + `QE-BIM`), Chrono-Entangled Quantum Sentinel (CEQS), Non-Hermitian ML sensing, and the OS-level Process Sentinel daemon.
+5. **Project AEON & The SecureDev Arsenal** — post-quantum cryptography research. Real ML-DSA-65 (FIPS 204, via `pqcrypto`, not a FIPS-validated module) is used for ledger/trust-registry signing (DW-1). There is no real ML-KEM key establishment today; ML-KEM-768 in the 3-1-3 design below is a research target, not a deployed key exchange.
 
 ---
 
-## 🏛️ Monorepo Architecture
+## Components
 
-```
-NEXUS-OmniSec-Unified/
-├── client/                     # Unified Command & Control Web Workstation
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── satexpert/      # 79 Tactical Modules (SentinelAI, Swarm, Palantir, SCADA, etc.)
-│   │   │   ├── ghostwatch/     # 12 Tactical C2 Modules, Audio Synthesizer, CRT Shaders
-│   │   │   ├── apex/           # Quantum Tensor Views (Nebula, Titan, Hyperion, CodeVault)
-│   │   │   └── shell/          # Master Workspace Switcher, AI Copilot Sidecar, Global HUD
-│   │   ├── modules/
-│   │   │   ├── aegis/          # Aegis SOC Dashboard
-│   │   │   ├── ghostwatch/     # Ghost-Watch C2 Terminal
-│   │   │   ├── nexus/          # Shadow313 Engine & detection grid
-│   │   │   └── modellab/       # Multi-Model AI Latency & Cost Simulator
-│   │   ├── services/           # PQC Engine, Satellite Propagator, Forensic Engine, Gemini API
-│   │   └── App.tsx             # Master Coordinator Shell
-│   ├── package.json            # React 19, Tailwind, Recharts, Motion, Lucide
-│   └── vite.config.ts
-│
-├── core/                       # Python Cyber Warfare & Intelligence Engine
-│   ├── shadow313/              # Full Shadow313 Kernel, Blue Team, Red Team, Quantum, Intel
-│   │   └── tools/blueteam/     # SentinelBaseline v6.0.0 drift detector
-│   ├── arsenal/                # 90 Original Python Tools & Engines
-│   │   ├── aeon_omni_core.py   # Project AEON: 3-1-3 Binding & Quantum Entanglement Monitor
-│   │   ├── process_sentinel.py # Live OS-level process hunter & terminator
-│   │   ├── project_hyperion.py # Exascale Boundary MPS & Kraus Noise Engine
-│   │   ├── project_titan.py    # Distributed GPU 2D PEPS Engine
-│   │   └── quantum_tensor.py   # Quantum-inspired tensor network simulations
-│   ├── tests/                  # Shadow313 test suites (3,799 unit & integration tests)
-│   └── requirements.txt        # Qiskit, Scikit-learn, FastAPI, Cryptography, Rich
-│
-├── deploy/                     # Enterprise Infrastructure & Orchestration
-│   ├── docker-compose.yml      # Multi-service containerized stack
-│   ├── Dockerfile              # Hardened production container
-│   └── manifests/              # Ingress, reverse proxy, and monitoring configs
-│
-└── docs/                       # Mission Briefs, STIX Feeds & Architectural Diagrams
-    ├── aegis_nexus.html        # Interactive architecture visualizer
-    ├── chronos-sentinel.html   # Temporal sentinel threat visualizer
-    └── session-exports/        # Threat vault and incident forensic logs
-```
+- A browser-based workstation client (React/TypeScript).
+- Python security services and research modules.
+- Deployment configuration for running the stack locally or on a separately secured backend.
+- Research and compliance-planning documentation. Planning documents are self-assessed and aspirational; they do not establish FedRAMP, CMMC, SOC 2, or FIPS module validation.
+
+Internal directory layout is intentionally not documented here; see the repository tree.
 
 ---
 
@@ -80,7 +45,7 @@ cd client
 npm install --legacy-peer-deps
 npm run dev
 ```
-> Workstation interface will be active at `http://localhost:3000`.
+> Workstation interface will be active at the local address printed by Vite (the client `dev` script uses port 3130).
 
 ### 2. Launch the Python Intelligence Engine (`core/`)
 
@@ -96,33 +61,32 @@ pip install -r requirements.txt
 python arsenal/process_sentinel.py
 ```
 
-#### Run Project AEON (Omni-Dimensional Core)
-```bash
-python arsenal/aeon_omni_core.py
-```
+#### Project AEON research script
+The AEON script is a research/demo entry point, not a production service; review it before running.
 
 ---
 
-## 🔐 The 3-1-3 Security Protocol
+## 🔐 The 3-1-3 Security Protocol (research design)
 
-Implemented in `core/arsenal/aeon_omni_core.py`, the **3-1-3 Protocol** enforces cryptographic downgrade protection across three distinct layers:
+The **3-1-3 Protocol** is a research design for cryptographic downgrade protection. It is **not** a deployed protocol: the current AEON demo hashes constant placeholder byte strings with SHA3-512 and does not perform ML-KEM-768 key establishment or ML-DSA-65 signing.
+
+Design target:
 
 $$\mathcal{H}_{313} = \text{SHA3-512}\Big(\text{ML-KEM-768} \parallel \text{ML-DSA-65} \parallel \text{QE-BIM Bell State}\Big)$$
 
-If an adversary intercepts traffic and attempts to strip quantum-resistant key exchanges to force legacy primitives ($X25519$), the tripartite bond shatters instantly, dropping all connections and triggering honeypot quarantine protocols.
+Verified current state: real ML-DSA-65 signing exists elsewhere in this project (DW-1, via `pqcrypto`, not a FIPS-validated module). Real ML-KEM-768 key establishment, hybrid TLS, HSM custody (DW-2), and external cryptographic validation remain open work.
 
 ---
 
-## 🛰️ 79 Integrated SatExpert TSI Modules
+## 🛰️ SatExpert TSI Modules
 
-Located in `client/src/components/satexpert/`:
-* **Command & Control:** `SentinelAIControl`, `AegisC2`, `DroneSwarmCommand`, `TacticalHUD`, `MissionPlanner`
-* **SIGINT & RF Warfare:** `RadioInterceptSuite`, `SpectrumAnalyzer`, `SignalInterceptor`, `SignalJammer`
-* **Quantum Defense:** `KyberlaserQkdVault`, `GroverVisualizer`, `QuantumIntelligenceHub`, `PQCMigrationTimeline`
-* **Red & Purple Team:** `PurpleTeamArsenal`, `ZeroDayForge`, `SCADAExploit`, `RansomwareSim`, `CyberKillChain`
-* **Forensics & Audit:** `PalantirAuditSuite`, `YARAScanner`, `ThreatDossier`, `ForensicAuditor`
+The client includes SatCom research panels covering command-and-control visualization, SIGINT/RF analysis concepts, quantum-defense research, red/purple-team simulations, and forensics/audit views. Panels are research and simulation surfaces unless a panel explicitly states it is connected to a live, authorized data source.
 
 ---
+
+## 📜 License
+
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
 
 ## 👤 Author & Maintainer
 * **Architect:** Mohamad Matar ([@piyyy314](https://github.com/piyyy314))
