@@ -1,3 +1,5 @@
+> **INTERNAL OPERATIONS — VAULT AND SECRET-PATH CONFIGURATION** This material contains internal operational, research, or simulation content. Keep it in the private repository; do not publish it through the public site or a public repository.
+
 # Vault integration ownership
 
 This repository's old reusable Vault workflow has been retired. It had no callers, included a GitHub Secrets fallback, and its "rotation check" only printed a schedule; it did not rotate credentials.
