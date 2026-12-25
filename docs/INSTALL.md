@@ -246,5 +246,5 @@ shadow313/
 
 ---
 
-*Shadow313 NEXUS v4 · Ottawa, ON, Canada · 2026 · All rights reserved*  
+*Shadow313 NEXUS v4 · Location not published · 2026 · All rights reserved*  
 *PQC: FIPS 203/204/205 · 313-BIND · Ghost-Watch Apex Tier · CMMC Level 2*
