@@ -1,5 +1,7 @@
 SHADOW313 NEXUS — SOC 2 Type II Readiness Plan (aspirational)
-Prepared: 2026-07-11 | Ottawa, ON, Canada
+Prepared: 2026-07-11 | Location not published
+
+> **Hosting update 2026-12-25:** The former Vercel/Hetzner deployment plan is retired. Cloudflare Pages now serves the static website and Cloudflare manages both domains. The Python backend is not hosted or connected. Historical provider references below describe the July 2026 planning state only.
 
 > **Status sync 2026-12-18:** Shadow313 NEXUS has **no SOC 2 report (Type I or Type II), no CPA auditor engaged, and no observation period running**. SOC 2 is not a certification and its auditor is a licensed CPA firm, not a 3PAO. Dates/costs below are the original July 2026 planning estimates, not commitments, and the observation clock has not started. Do not tell customers a report is "in progress" or available on any date until an auditor is engaged and the period is actually running. Crypto note: DW-1 real ML-DSA-65 ledger signing; SLH-DSA simulated; no ML-KEM; DW-2 HSM open. NIST IR 8547 (final 2026-10-27) deprecates covered classical algorithms after 2030 and disallows them after 2035.
 
@@ -35,7 +37,7 @@ policies/
 ├── access-control-policy.md            ← Who can access what
 ├── incident-response-policy.md         ← What to do when breached
 ├── change-management-policy.md         ← How code changes are reviewed
-├── vendor-management-policy.md         ← Third-party risk (Cloudflare, GitHub, Auth0, and enabled services)
+├── vendor-management-policy.md         ← Third-party risk (Auth0, Vercel, etc.)
 ├── data-classification-policy.md       ← What data you hold and how it's classified
 ├── acceptable-use-policy.md            ← Employee/contractor rules
 ├── business-continuity-policy.md       ← What happens if you go down
@@ -48,14 +50,14 @@ These don't need to be long. A 2-page policy that's actually followed beats a 20
 Month 2: Technical Controls
 Access Control (CC6)
 
- Enable MFA on ALL accounts: GitHub, Cloudflare, Auth0, Zoho, and domain registrar
+ Enable MFA on ALL accounts: GitHub, Vercel, Auth0, Zoho, domain registrar
  Document who has access to what (even a spreadsheet counts)
  Remove any shared passwords — use 1Password or Bitwarden Teams
  Implement least-privilege: no one has more access than they need
  Document your offboarding process (what happens when someone leaves)
 Encryption (CC6.7)
 
- All data in transit: require TLS 1.2+; verify current Cloudflare Pages and API endpoint TLS configuration with live probes
+ All data in transit: TLS 1.2+ (your landing page already does this via Vercel)
  All data at rest: encrypted (document that your hosting provider does this)
  Document your key management (ML-DSA-65 ledger keys are OS-keychain-wrapped; SLH-DSA is simulated and DW-2 HSM custody is open — document that honestly)
  No secrets in code repositories (run git-secrets or truffleHog)
@@ -82,7 +84,7 @@ Vendor Risk Assessment Document every third-party service you use and their secu
 
 Vendor	Data Shared	Their SOC 2?	Risk Level
 Auth0 (Okta)	User auth tokens	✅ Yes	Low
-Cloudflare Pages	Public static files and request metadata	Review current provider assurance	Pending assessment
+Vercel	Static files only	✅ Yes	Low
 Zoho Mail	Business email	✅ Yes	Low
 GitHub	Source code	✅ Yes	Medium
 Google Domains	DNS only	✅ Yes	Low
@@ -251,7 +253,7 @@ These actions cost nothing and start the clock:
 
 Day 1 (Today)
  Use pitty313@proton.me as the security contact; do not create a separate alias
- Enable MFA on: GitHub, Cloudflare, domain registrar, Auth0, Zoho
+ Enable MFA on: GitHub, domain registrar, Vercel, Auth0, Zoho
  Create a private GitHub repo: shadow313-compliance
  Create folder structure: policies/, evidence/, risk-register/
 Day 2–3
@@ -317,4 +319,4 @@ AICPA SOC 2 Guide: https://www.aicpa.org/resources/landing/system-and-organizati
 Vanta SOC 2 Checklist: https://www.vanta.com/resources/soc-2-checklist
 Secureframe Blog: https://secureframe.com/blog/soc-2
 Trust Services Criteria (free PDF): Search "AICPA TSC 2017"
-This plan was prepared for Shadow313 NEXUS · Ottawa, ON, Canada · July 2026
+This plan was prepared for Shadow313 NEXUS · Location not published · July 2026
