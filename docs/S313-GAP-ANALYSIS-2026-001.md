@@ -3,7 +3,7 @@
 
 **Document ID:** S313-GAP-2026-001  
 **Version:** 1.0 | **Date:** 2026-08-31 | **Classification:** Internal  
-**Owner:** mohamad | **Location:** Ottawa, ON, Canada  
+**Owner:** Shadow313 NEXUS maintainers | **Location:** Location not published  
 **Companion to:** S313-SSP-2026-001
 
 > **Status sync 2026-12-18 (self-assessed, aspirational planning only):** Shadow313 NEXUS has **no FedRAMP authorization, no agency sponsor, no 3PAO/C3PAO assessment, no CMMC certification, and no SOC 2 report**. Any simulated 3PAO material in this repository is a rehearsal, not an assessment. NIST IR 8547 is final (2026-10-27): the classical algorithms it covers are **deprecated after 2030 and disallowed after 2035**. Current crypto reality: DW-1 real ML-DSA-65 (FIPS 204, via pqcrypto — not a FIPS-validated module) signs ledger/trust-registry entries; SLH-DSA is simulated/planned only, with no verified SLH-DSA receipts; there is no real ML-KEM key establishment; DW-2 HSM custody is open (keys are AES-256-GCM-wrapped, wrapping key in the OS keychain — not an HSM). Do not quote older figures in this document as current results.
@@ -37,9 +37,9 @@ These families have **zero documented controls** in the current SSP:
 | **MP — Media Protection** | MP-1 through MP-7 | 🔴 High | No media sanitization, no removable media controls |
 | **PS — Personnel Security** | PS-1 through PS-8 | 🔴 High | No screening, no access agreements, no offboarding controls |
 | **PL — Planning (partial)** | PL-1, PL-4, PL-8, PL-10, PL-11 | 🟡 Medium | PL-2 (SSP) satisfied; Rules of Behavior (PL-4) missing |
-| **SA — System Acquisition** | SA-1–SA-10, SA-15, SA-22 | 🟡 Medium | SA-11 in POA&M; SA-9 (external services) requires current Cloudflare, GitHub, identity, and AI-provider assessments |
+| **SA — System Acquisition** | SA-1–SA-10, SA-15, SA-22 | 🟡 Medium | SA-11 in POA&M; SA-9 (external services) critical for Vercel/Azure |
 | **SR — Supply Chain Risk** | SR-1, SR-2, SR-3, SR-5, SR-6, SR-8, SR-11 | 🟡 Medium | New Rev 5 family — entirely undocumented |
-| **PE — Physical & Environmental** | PE-1, PE-6 minimum | 🟢 Low | Cloudflare Pages and DNS are external services; document provider controls and shared-responsibility boundaries |
+| **PE — Physical & Environmental** | PE-1, PE-6 minimum | 🟢 Low | Largely cloud-inherited via Vercel/Azure; document inheritance |
 | **PM — Program Management** | PM-1, PM-9, PM-10 minimum | 🟢 Low | Org-wide; not system-specific — document at program level |
 
 ---
@@ -70,11 +70,11 @@ FedRAMP adds parameter values and ConMon obligations on top of the NIST baseline
 | **CA-5 POA&M Formalization** | POA&M must follow FedRAMP template format | 🔴 Critical |
 | **CA-6 ATO** | Formal Authorization to Operate letter required | 🔴 Blocking |
 | **CA-7 Continuous Monitoring** | Monthly vulnerability scans, annual assessments mandated | 🔴 Critical |
-| **SA-9 External System Services** | Cloudflare Pages/DNS, GitHub, Azure AD/Key Vault (if enabled), OpenAI, and IPFS (if enabled) must be formally assessed | 🔴 High |
+| **SA-9 External System Services** | Vercel, Azure AD, Azure KV, OpenAI, IPFS must all be formally assessed | 🔴 High |
 | **AT-2 Security Awareness** | FedRAMP requires annual training with records | 🔴 High |
 | **IR-8 IR Plan** | Full IR plan document, tested annually (in POA&M) | 🟡 Medium |
 | **PT family** | FedRAMP Rev 5 elevated PT to baseline — document N/A with rationale | 🟡 Medium |
-| **SR family** | Supply chain risk plan required — Cloudflare, GitHub, IPFS, OpenAI, and pyspx | 🟡 Medium |
+| **SR family** | Supply chain risk plan required — IPFS, OpenAI, Vercel, pyspx | 🟡 Medium |
 | **AC-17(9) Remote Access** | FedRAMP mandates ≤15 min session timeout (verify AC-17 parameter) | 🟡 Medium |
 
 ---
@@ -124,7 +124,7 @@ Estimated coverage: **~38–45% of 110 required practices**.
 | SA-1, SA-9 | External system service agreements; SA policy | Medium |
 | MA-1, MA-2, MA-4 | Maintenance policy + controlled maintenance procedures | Low |
 | MP-1 through MP-7 | Media protection policy + sanitization procedures | Low |
-| SR-1, SR-2, SR-3 | Supply chain risk plan (Cloudflare, GitHub, Azure, pyspx, IPFS) | Medium |
+| SR-1, SR-2, SR-3 | Supply chain risk plan (Vercel, Azure, pyspx, IPFS) | Medium |
 | CP-1, CP-2, CP-4 | Contingency plan document + test (BCP/DR) | Medium |
 | DW-2: HSM key storage | HSM custody (vendor not selected/deployed; currently OS-keychain-wrapped keys) | High |
 
@@ -176,7 +176,7 @@ No claim is made that the cryptographic posture meets or exceeds FedRAMP Moderat
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 1.0 | 2026-08-31 | mohamad | Initial gap analysis |
+| 1.0 | 2026-08-31 | Shadow313 NEXUS maintainers | Initial gap analysis |
 | 1.1 | 2026-12-18 | maintainers | Honesty sync: IR 8547 final dates, withdrawn exceeds-baseline/test-count claims, no authorization/sponsor/3PAO |
 
 **Next Review:** 2027-02-28 (semi-annual)  
