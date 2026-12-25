@@ -1,3 +1,5 @@
+> **INTERNAL SECURITY LAB MATERIAL — SIMULATED RED-TEAM SCENARIO** This material contains internal operational, research, or simulation content. Keep it in the private repository; do not publish it through the public site or a public repository.
+
 # APT Breach Simulation — Defensive Analysis
 ## Nation-State Attack vs Shadow313 Hardened VPS
 ### Red Team Perspective / Blue Team Response
