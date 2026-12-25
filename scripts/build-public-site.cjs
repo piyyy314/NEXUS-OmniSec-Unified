@@ -30,24 +30,15 @@ function pageTitle(html, relative) {
   return title || relative.replace(/\.html$/, '').replace(/[/_-]+/g, ' ');
 }
 
-// Inject meta description / OpenGraph / canonical when a shipped page lacks
-// them, derived from its own <title>. Existing tags are never overwritten.
+// Inject OpenGraph title/type/url and canonical metadata when missing.
+// Do not invent descriptions; pages author their own evidence context.
 function injectMeta(html, relative) {
   if (!/<\/head>/i.test(html)) return html;
   const title = escapeAttr(pageTitle(html, relative));
-  const description = escapeAttr(
-    `${pageTitle(html, relative)} — Shadow313 Nexus defensive security platform. ` +
-    'Platform information and security operations tools for the Shadow313 NEXUS environment.');
   const url = cleanUrl(relative);
   const tags = [];
-  if (!/<meta[^>]+name=["']description["']/i.test(html)) {
-    tags.push(`<meta name="description" content="${description}">`);
-  }
   if (!/<meta[^>]+property=["']og:title["']/i.test(html)) {
     tags.push(`<meta property="og:title" content="${title}">`);
-  }
-  if (!/<meta[^>]+property=["']og:description["']/i.test(html)) {
-    tags.push(`<meta property="og:description" content="${description}">`);
   }
   if (!/<meta[^>]+property=["']og:type["']/i.test(html)) {
     tags.push('<meta property="og:type" content="website">');
