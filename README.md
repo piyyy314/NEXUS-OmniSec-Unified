@@ -8,7 +8,9 @@
 
 *A full-stack security-engineering workspace combining a browser client, Python services, deployment configuration, and research-oriented security modules.*
 
-**Deployment boundary:** this repository is public and currently has GitHub Pages disabled. GitHub Pages cannot host the API, workers, or persistent services. The repository currently has no root license file; no license or operational-readiness badge is asserted.
+**Deployment boundary:** this repository is private (visibility is the maintainer's decision). GitHub Pages cannot host the API, workers, or persistent services. The repository currently has no root license file; no license or operational-readiness badge is asserted, and the licence choice is the maintainer's to make (the Shadow313-Nexus repository is MIT; that does not automatically licence this repository).
+
+**Cryptography status (honest scope):** ML-DSA-65 signing is implemented in the Shadow313 codebase. ML-KEM-768 is **not** live in this repository's Python protocol; an ML-KEM-768 + X25519 hybrid exists only as JavaScript session encryption in Shadow313-Nexus PR #329 (in review, not merged). References below to a combined ML-KEM/ML-DSA "3-1-3" binding describe the design target/research direction, not a deployed, externally certified protocol. No FIPS validation or other external certification is claimed.
 
 
 ---
@@ -21,7 +23,7 @@
 2. **Ghost-Watch C2 Workstation** — Apex-tier operations interface, Advanced Canary Trap Ecosystem (ACTS), and dynamic countermeasure orchestrator.
 3. **SatExpert Tactical SatCom Intelligence (TSI v6)** — 79 military-grade VSAT/SIGINT modules, AI Sentinel control, drone swarm kinematics, orbital strikers, and spectrum warfare.
 4. **Shadow313 NEXUS Engine** — threat detection (ATT&CK coverage computed from the 50-technique COVERAGE_MAP: 40/50 detected or blocked), behavioral baseline drift monitoring (`SentinelBaseline` v6.0.0), and STIX/TAXII threat intelligence.
-5. **Project AEON & The SecureDev Arsenal** — Omni-dimensional quantum cyber core featuring the **3-1-3 Protocol Binding** (`ML-KEM-768` + `ML-DSA-65` + `QE-BIM`), Chrono-Entangled Quantum Sentinel (CEQS), Non-Hermitian ML sensing, and the OS-level Process Sentinel daemon.
+5. **Project AEON & The SecureDev Arsenal** — Omni-dimensional quantum cyber core researching the **3-1-3 Protocol Binding** design (`ML-KEM-768` + `ML-DSA-65` + `QE-BIM`; see cryptography status above — ML-KEM is not live in this repo's Python protocol), Chrono-Entangled Quantum Sentinel (CEQS), Non-Hermitian ML sensing, and the OS-level Process Sentinel daemon.
 
 ---
 
@@ -105,11 +107,11 @@ python arsenal/aeon_omni_core.py
 
 ## 🔐 The 3-1-3 Security Protocol
 
-Implemented in `core/arsenal/aeon_omni_core.py`, the **3-1-3 Protocol** enforces cryptographic downgrade protection across three distinct layers:
+Implemented in `core/arsenal/aeon_omni_core.py`, the **3-1-3 Protocol** is designed to enforce cryptographic downgrade protection across three distinct layers (design target; see cryptography status above):
 
 $$\mathcal{H}_{313} = \text{SHA3-512}\Big(\text{ML-KEM-768} \parallel \text{ML-DSA-65} \parallel \text{QE-BIM Bell State}\Big)$$
 
-If an adversary intercepts traffic and attempts to strip quantum-resistant key exchanges to force legacy primitives ($X25519$), the tripartite bond shatters instantly, dropping all connections and triggering honeypot quarantine protocols.
+Design intent: if an adversary attempts to strip quantum-resistant key exchange to force legacy primitives, the bond verification fails and the session is dropped. This behaviour is not yet proven by saved, commit-bound test evidence in this repository.
 
 ---
 
