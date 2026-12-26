@@ -47,10 +47,11 @@ jobs:
 
       - name: Validate resolved Compose configuration
         env:
-          SHADOW313_API_KEY: ci-validation-key
-          WEBUI_SECRET_KEY: ci-validation-webui-secret
           SHADOW313_DATA_DIR: /tmp/shadow313-ci-data
-        run: docker compose -f deploy/docker-compose.yml config --quiet
+        run: |
+          export SHADOW313_API_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          export WEBUI_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          docker compose -f deploy/docker-compose.yml config --quiet
 
   container:
     name: Build NEXUS container
@@ -76,7 +77,9 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Smoke-test Python package and API factory
-        run: docker run --rm --entrypoint python shadow313-nexus:ci -c "import shadow313; from shadow313.api.server import create_app; create_app(api_key='ci-validation-key-0123456789abcdef0123456789abcdef'); print(shadow313.__version__)"
+        run: |
+          API_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          docker run --rm -e SHADOW313_API_KEY="$API_KEY" --entrypoint python shadow313-nexus:ci -c "import os, shadow313; from shadow313.api.server import create_app; create_app(api_key=os.environ['SHADOW313_API_KEY']); print(shadow313.__version__)"
 
       - name: Smoke-test CLI entry point
         run: docker run --rm shadow313-nexus:ci -m shadow313.cli.main --help
