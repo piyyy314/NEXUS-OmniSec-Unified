@@ -6,7 +6,21 @@ blocked (80%), 49/50 detected or monitored (98%).
 """
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve()
+ROOT = next(
+    (
+        parent
+        for parent in HERE.parents
+        if (parent / "core" / "shadow313" / "api" / "server.py").is_file()
+    ),
+    None,
+)
+if ROOT is None:
+    ROOT = next(
+        parent
+        for parent in HERE.parents
+        if (parent / "shadow313" / "api" / "server.py").is_file()
+    )
 BANNED = [
     "51.4", "136/265", "2084", "278+", "29 active detectors",
     "29 detectors", "100+ techniques", "$299", "LIVE DATA",
@@ -42,8 +56,10 @@ def test_no_stale_claims():
 
 
 def test_coverage_endpoint_is_computed():
-    server = (ROOT / "core" / "shadow313" / "api" / "server.py").read_text(
-        encoding="utf-8", errors="ignore")
+    server_path = ROOT / "core" / "shadow313" / "api" / "server.py"
+    if not server_path.is_file():
+        server_path = ROOT / "shadow313" / "api" / "server.py"
+    server = server_path.read_text(encoding="utf-8", errors="ignore")
     assert "coverage_summary()" in server
 
 
