@@ -48,3 +48,5 @@ bbdc40a339e58c8131b7d65026994087226122f1:.github/workflows/vault-secrets.yml:gen
 bbdc40a339e58c8131b7d65026994087226122f1:core/shadow313/tools/deepstash/patterns.py:private-key:35
 bbdc40a339e58c8131b7d65026994087226122f1:core/tests/unit/v4/test_deepstash.py:jwt:111
 bbdc40a339e58c8131b7d65026994087226122f1:docs/workstation_setup/apt_breach_simulation.md:curl-auth-header:536
+# False positive: synthetic CI-only placeholder; workflow now generates an ephemeral key at runtime.
+ab96edeeacb05900dcf25ed9b9334ff33d367f34:.github/workflows/shadow313-ci.yml:generic-api-key:79
