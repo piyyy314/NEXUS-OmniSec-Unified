@@ -124,9 +124,11 @@ class TestMobileAPI:
     def test_timing_safe_compare_used(self):
         """Verify hmac.compare_digest is used for token comparison (timing-safe)."""
         import inspect
-        from shadow313.v4.mobile_api import mobile_api as m
-        src = inspect.getsource(m)
-        assert "compare_digest" in src, "Must use hmac.compare_digest for timing-safe token comparison"
+        from shadow313.api import access
+        src = inspect.getsource(access.authorize)
+        assert "compare_digest" in src, (
+            "Central API authorization must use a constant-time comparison"
+        )
 
     def test_no_direct_string_comparison(self):
         """Verify no direct == comparison on tokens."""
