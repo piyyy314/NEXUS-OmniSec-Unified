@@ -1,3 +1,5 @@
+> **INTERNAL ONLY — RAW PROJECT CHAT ARCHIVE** This material contains internal operational, research, or simulation content. Keep it in the private repository; do not publish it through the public site or a public repository.
+
 2026-05-04 10:26 AM] Unknown 2u (cid:0): ##
 ============================================
 =====================

@@ -30,24 +30,15 @@ function pageTitle(html, relative) {
   return title || relative.replace(/\.html$/, '').replace(/[/_-]+/g, ' ');
 }
 
-// Inject meta description / OpenGraph / canonical when a shipped page lacks
-// them, derived from its own <title>. Existing tags are never overwritten.
+// Inject OpenGraph title/type/url and canonical metadata when missing.
+// Do not invent descriptions; pages author their own evidence context.
 function injectMeta(html, relative) {
   if (!/<\/head>/i.test(html)) return html;
   const title = escapeAttr(pageTitle(html, relative));
-  const description = escapeAttr(
-    `${pageTitle(html, relative)} — Shadow313 Nexus defensive security platform. ` +
-    'Reference/demo content; metrics are computed from the coverage map, not live results.');
   const url = cleanUrl(relative);
   const tags = [];
-  if (!/<meta[^>]+name=["']description["']/i.test(html)) {
-    tags.push(`<meta name="description" content="${description}">`);
-  }
   if (!/<meta[^>]+property=["']og:title["']/i.test(html)) {
     tags.push(`<meta property="og:title" content="${title}">`);
-  }
-  if (!/<meta[^>]+property=["']og:description["']/i.test(html)) {
-    tags.push(`<meta property="og:description" content="${description}">`);
   }
   if (!/<meta[^>]+property=["']og:type["']/i.test(html)) {
     tags.push('<meta property="og:type" content="website">');
@@ -88,10 +79,18 @@ function sitemapXml(files) {
     urls.join('\n') + '\n</urlset>\n';
 }
 
-function build({ cloudflarePages = process.argv.includes('--cloudflare-pages') } = {}) {
-  const files = cloudflarePages
-    ? allowed.filter(relative => relative !== 'api/index.js' && relative !== 'vercel.json')
-    : allowed;
+function build() {
+  const forbidden = allowed.filter(relative =>
+    relative === 'vercel.json' ||
+    relative === 'api/index.js' ||
+    relative.startsWith('api/') ||
+    relative.startsWith('functions/') ||
+    relative.startsWith('.vercel/')
+  );
+  if (forbidden.length) {
+    throw new Error(`Retired provider config, API handlers, and Pages Functions cannot be copied as static assets: ${forbidden.join(', ')}`);
+  }
+  const files = allowed;
 
   fs.rmSync(output, {recursive:true, force:true});
   for (const relative of files) {
@@ -107,9 +106,9 @@ function build({ cloudflarePages = process.argv.includes('--cloudflare-pages') }
     fs.mkdirSync(path.dirname(dest), {recursive:true});
     if (relative.endsWith('.html') &&
         relative !== 'docs/shiatoali-console.html') {
-      const notice = '<aside role="note" style="padding:12px 24px;background:#100c24;color:#ded6ff;font:14px/1.6 system-ui">Reference / demo content. Static metrics and service labels are not live health, scan results, certifications, or signed receipts. Run and verify the local tools separately.</aside>';
-      let html = fs.readFileSync(file, 'utf8')
-        .replace(/(<nav id="site-nav"[\s\S]*?<\/nav>)/, '$1' + notice);
+      // Preserve each page's authored content and its own telemetry/provenance
+      // labels. Do not inject a blanket reference/demo notice into every page.
+      let html = fs.readFileSync(file, 'utf8');
       html = addNoopener(injectMeta(html, relative));
       fs.writeFileSync(dest, html);
     } else {
@@ -119,7 +118,7 @@ function build({ cloudflarePages = process.argv.includes('--cloudflare-pages') }
   // Generated sitemap overrides the copied one in the build output.
   fs.writeFileSync(path.join(output, 'sitemap.xml'), sitemapXml(files));
   fs.writeFileSync(path.join(output, '.nojekyll'), '');
-  console.log(`Published ${files.length} allowlisted static files (${cloudflarePages ? 'Cloudflare Pages-safe' : 'Vercel-compatible'} output).`);
+  console.log(`Published ${files.length} allowlisted static files (Cloudflare Pages-only output).`);
 }
 
 if (require.main === module) build();

@@ -122,17 +122,6 @@ SECRET_REGISTRY: dict[str, dict] = {
         "required":    False,
         "env_var":     "HETZNER_API_TOKEN",
     },
-    "VERCEL_TOKEN": {
-        "class":       SecretClass.HIGH,
-        "description": "Vercel deployment token",
-        "min_length":  24,
-        "min_entropy": 4.0,
-        "rotation_h":  168,
-        "vault_path":  "secret/data/shadow313/vercel",
-        "vault_key":   "token",
-        "required":    False,
-        "env_var":     "VERCEL_TOKEN",
-    },
 
      # ── Medium secrets (30d policy target) ────────────────────────────
     "SHADOW313_SHODAN_KEY": {
@@ -346,7 +335,7 @@ class SecretsValidator:
         except (URLError, TimeoutError, OSError, ValueError):
             self._vault_available = False
 
-    def _get_from_vault(self, secret_name: str) -> Optional[str]:
+    def _get_from_vault(self, secret_name: str, key: str | None = None) -> Optional[str]:
         """Read KV v2 using a short-lived workload-issued Vault token.
 
         VAULT_TOKEN must be supplied by Vault Agent or workload identity. This
@@ -360,7 +349,10 @@ class SecretsValidator:
         if parsed.scheme != "https" or not parsed.hostname:
             return None
         path = config.get("vault_path")
-        key = config.get("vault_key")
+        registered_key = config.get("vault_key")
+        if key is not None and key != registered_key:
+            return None
+        key = registered_key
         if (
             not isinstance(path, str)
             or not path.startswith("secret/data/")
@@ -599,7 +591,6 @@ VAULT_CONFIG = {
         "shadow313/api":         "Shadow313 API keys",
         "shadow313/ledger":      "Ledger service tokens",
         "shadow313/hetzner":     "Hetzner Cloud API tokens",
-        "shadow313/vercel":      "Vercel deployment tokens",
         "shadow313/threat-intel": "Threat intel API keys (Shodan, GreyNoise)",
         "shadow313/pqc":         "Post-quantum crypto keys (SLH-DSA private keys)",
     },

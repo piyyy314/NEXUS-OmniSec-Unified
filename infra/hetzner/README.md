@@ -1,10 +1,12 @@
 # Shadow313 NEXUS — Hetzner Infrastructure Plan
 
-**Status: planned — server not yet purchased or provisioned.**
+**Status: not selected — no server purchase or provisioning is authorized.**
 
-Hetzner is the selected destination for the future Shadow313 backend. Vercel
-continues to host the public static website; GitHub remains the source-control
-and CI system; Cloudflare manages DNS for `shadow313.com`.
+Cloudflare Pages is the sole approved public website host. GitHub remains the
+source-control and CI system. Cloudflare manages authoritative DNS for both
+`shadow313.com` and `shadow313.dev`. No remote Python backend host is selected;
+the Python API remains a separately operated local service until an approved
+hosting decision is made.
 
 This directory contains early provisioning automation. Review each script and
 its side effects before execution. Do not run a bootstrap script against a new
@@ -13,17 +15,16 @@ application assumptions have been checked against the final server plan.
 
 ## Intended responsibility
 
-The Hetzner host is expected to run backend components that should not be served
-from the static website, such as the authenticated Python API and background
-services. The exact service set, database layout, resource size, backup design,
-and public API hostname remain to be finalized.
+No Hetzner host is selected. Do not provision this infrastructure directory
+or point public DNS at it. Any future backend host requires a separate approved
+architecture decision, security review, and production acceptance plan.
 
 ```text
 Visitors
   |
-Cloudflare DNS (.com) / Vercel DNS (.dev)
+Cloudflare DNS (.com and .dev)
   |
-Vercel — public static website
+Cloudflare Pages — public static website
   |
   +---- HTTPS API requests (after backend is deployed)
                  |
@@ -86,6 +87,6 @@ with the final application architecture.
 - [ ] API authentication, rate limits, and request-size limits verified.
 - [ ] TLS and DNS configured only after the service is ready.
 - [ ] Monitoring, logs, alerting, and recovery procedure tested.
-- [ ] Vercel-to-Hetzner integration verified end to end.
+- [ ] Future backend hosting decision separately approved and verified.
 
 Until every required item is verified, the backend status remains **pending**.
