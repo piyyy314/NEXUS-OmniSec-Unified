@@ -335,7 +335,7 @@ class SecretsValidator:
         except (URLError, TimeoutError, OSError, ValueError):
             self._vault_available = False
 
-    def _get_from_vault(self, secret_name: str) -> Optional[str]:
+    def _get_from_vault(self, secret_name: str, key: str | None = None) -> Optional[str]:
         """Read KV v2 using a short-lived workload-issued Vault token.
 
         VAULT_TOKEN must be supplied by Vault Agent or workload identity. This
@@ -349,7 +349,10 @@ class SecretsValidator:
         if parsed.scheme != "https" or not parsed.hostname:
             return None
         path = config.get("vault_path")
-        key = config.get("vault_key")
+        registered_key = config.get("vault_key")
+        if key is not None and key != registered_key:
+            return None
+        key = registered_key
         if (
             not isinstance(path, str)
             or not path.startswith("secret/data/")
